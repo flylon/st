@@ -1,5 +1,5 @@
 字體緩存已刷新。
-✅ Colab文字雲使用字體 (直接路徑找到): NotoSansCJK-Regular.ttc
+✅ Colab文字雲使用字體 (透過 findfont 找到): NotoSansCJK-Regular.ttc
 資料庫 /content/stock.sqlitedb 初始化完成
 
 =======================================================
