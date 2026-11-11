@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<style>
+  .stock-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "Microsoft JhengHei", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #333;
+  }
+  .stock-table th, .stock-table td {
+    border: 1px solid #d0d7de;
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .stock-table th {
+    background-color: #f6f8fa;
+    font-weight: bold;
+    color: #1f2328;
+    white-space: nowrap;
+  }
+  .stock-table tr:nth-child(even) {
+    background-color: #fafbfc;
+  }
+  .stock-table tr:hover {
+    background-color: #f0f4f8;
+  }
+  .text-center {
+    text-align: center !important;
+  }
+  .font-bold {
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<table class="stock-table">
+  <thead>
+    <tr>
+      <th>股票代號／名稱 (產業/題材)</th>
+      <th>預估股價範圍 (T+1 ~ T+2)</th>
+      <th>建議買入範圍 (T+1)</th>
+      <th>目標價 / 停利點</th>
+      <th>損益價 / 停損點</th>
+      <th class="text-center">買賣訊號與價位判斷</th>
+      <th>買入理由與判斷邏輯</th>
+      <th class="text-center">預估勝率</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="font-bold">3443 創意 (ASIC/IP)</td>
+      <td>7,103 ~ 8,353</td>
+      <td>7,572 (NL) ~ 7,728 (CDP)</td>
+      <td>8,197 (NH)</td>
+      <td>7,103 (AL)</td>
+      <td class="text-center">拉回買進</td>
+      <td>量化評分第一 (1.0)，資金鎖定集中</td>
+      <td class="text-center font-bold">85%</td>
+    </tr>
+    <tr>
+      <td class="font-bold">3653 健策 (散熱)</td>
+      <td>5,623 ~ 6,693</td>
+      <td>5,957 (NL) ~ 6,158 (CDP)</td>
+      <td>6,492 (NH)</td>
+      <td>5,623 (AL)</td>
+      <td class="text-center">拉回買進</td>
+      <td>分數高、RSI健康，強勢創高股</td>
+      <td class="text-center font-bold">80%</td>
+    </tr>
+    <tr>
+      <td class="font-bold">6515 穎崴 (測試介面)</td>
+      <td>3,665 ~ 4,345</td>
+      <td>3,920 (NL) ~ 4,005 (CDP)</td>
+      <td>4,260 (NH)</td>
+      <td>3,665 (AL)</td>
+      <td class="text-center">拉回買進</td>
+      <td>MACD 翻紅，多方動能增強</td>
+      <td class="text-center font-bold">75%</td>
+    </tr>
+    <tr>
+      <td class="font-bold">3008 大立光 (光學鏡頭)</td>
+      <td>4,955 ~ 5,555</td>
+      <td>5,175 (NL) ~ 5,255 (CDP)</td>
+      <td>5,475 (NH)</td>
+      <td>4,955 (AL)</td>
+      <td class="text-center">逢低佈局</td>
+      <td>權值穩盤指標，位階具備防禦力</td>
+      <td class="text-center font-bold">70%</td>
+    </tr>
+    <tr>
+      <td class="font-bold">3017 奇鋐 (伺服器散熱)</td>
+      <td>2,751 ~ 3,221</td>
+      <td>2,922 (NL) ~ 2,986 (CDP)</td>
+      <td>3,157 (NH)</td>
+      <td>2,751 (AL)</td>
+      <td class="text-center">逢低佈局</td>
+      <td>伺服器題材不滅，動能強勁</td>
+      <td class="text-center font-bold">65%</td>
+    </tr>
+    <tr>
+      <td class="font-bold">3661 世芯-KY (ASIC/IP)</td>
+      <td>3,387 ~ 3,807</td>
+      <td>3,545 (NL) ~ 3,597 (CDP)</td>
+      <td>3,755 (NH)</td>
+      <td>3,387 (AL)</td>
+      <td class="text-center">逢低佈局</td>
+      <td>短線 RSI 偏高 (71.07)，等待拉回</td>
+      <td class="text-center font-bold">60%</td>
+    </tr>
+    <tr>
+      <td class="font-bold">5274 信驊 (伺服器管理晶片)</td>
+      <td>11,703 ~ 13,093</td>
+      <td>12,207 (NL) ~ 12,398 (CDP)</td>
+      <td>12,902 (NH)</td>
+      <td>11,703 (AL)</td>
+      <td class="text-center">拉回買進</td>
+      <td>量化評分滿分 (1.0)，強勢龍頭指標</td>
+      <td class="text-center font-bold">75%</td>
+    </tr>
+    <tr>
+      <td class="font-bold">6223 旺矽 (探針卡)</td>
+      <td>4,005 ~ 4,765</td>
+      <td>4,290 (NL) ~ 4,385 (CDP)</td>
+      <td>4,670 (NH)</td>
+      <td>4,005 (AL)</td>
+      <td class="text-center">拉回買進</td>
+      <td>分數高、動能增強，短線爆發力可期</td>
+      <td class="text-center font-bold">70%</td>
+    </tr>
+    <tr>
+      <td class="font-bold">6510 精測 (測試介面)</td>
+      <td>2,735 ~ 3,255</td>
+      <td>2,930 (NL) ~ 2,995 (CDP)</td>
+      <td>3,190 (NH)</td>
+      <td>2,735 (AL)</td>
+      <td class="text-center">逢低佈局</td>
+      <td>位階相對偏低，具落後補漲契機</td>
+      <td class="text-center font-bold">65%</td>
+    </tr>
+    <tr>
+      <td class="font-bold">7856 漢測 (測試設備)</td>
+      <td>2,455 ~ 2,935</td>
+      <td>2,635 (NL) ~ 2,695 (CDP)</td>
+      <td>2,875 (NH)</td>
+      <td>2,455 (AL)</td>
+      <td class="text-center">逢低佈局</td>
+      <td>籌碼穩定，均線糾結準備表態</td>
+      <td class="text-center font-bold">65%</td>
+    </tr>
+    <tr>
+      <td class="font-bold">3491 昇達科 (微波高頻通訊)</td>
+      <td>1,297 ~ 1,517</td>
+      <td>1,380 (NL) ~ 1,407 (CDP)</td>
+      <td>1,490 (NH)</td>
+      <td>1,297 (AL)</td>
+      <td class="text-center">觀望/拉回</td>
+      <td>RSI偏低，等待明確多方表態訊號</td>
+      <td class="text-center font-bold">60%</td>
+    </tr>
+    <tr>
+      <td class="font-bold">7828 創新服務 (軟體服務)</td>
+      <td>1,395 ~ 1,395</td>
+      <td>1,395 (NL) ~ 1,395 (CDP)</td>
+      <td>1,395 (NH)</td>
+      <td>1,395 (AL)</td>
+      <td class="text-center">觀望</td>
+      <td>單一價無波動區間，流動性堪慮需避開</td>
+      <td class="text-center font-bold">50%</td>
+    </tr>
+  </tbody>
+</table>
+
+</body>
+</html>
