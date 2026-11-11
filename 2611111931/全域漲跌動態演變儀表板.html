@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026/11/11 台股全域漲跌動態演變儀表板</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            twRed: '#ff334b',
+            twRedDark: '#991b1b',
+            twGreen: '#00d26a',
+            twGreenDark: '#065f46',
+            panel: '#131823',
+            panelBorder: '#232b3e',
+            bgDark: '#0a0d14'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* 自訂呼吸發光動畫 */
+    @keyframes pulse-glow-red {
+      0%, 100% { box-shadow: 0 0 15px rgba(255, 51, 75, 0.2); }
+      50% { box-shadow: 0 0 25px rgba(255, 51, 75, 0.45); }
+    }
+    @keyframes pulse-glow-green {
+      0%, 100% { box-shadow: 0 0 15px rgba(0, 210, 106, 0.2); }
+      50% { box-shadow: 0 0 25px rgba(0, 210, 106, 0.45); }
+    }
+    .glow-red {
+      animation: pulse-glow-red 2.5s infinite;
+    }
+    .glow-green {
+      animation: pulse-glow-green 2.5s infinite;
+    }
+    .slider-thumb::-webkit-slider-thumb {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ff334b;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255, 51, 75, 0.8);
+      border: 2px solid #ffffff;
+    }
+  </style>
+</head>
+<body class="bg-bgDark text-slate-100 min-h-screen flex flex-col antialiased selection:bg-rose-500 selection:text-white">
+
+  <!-- 頂部導航頭 -->
+  <header class="border-b border-panelBorder bg-panel/80 backdrop-blur-md sticky top-0 z-50 px-4 lg:px-8 py-3.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-3 h-3 rounded-full bg-twRed animate-ping"></div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg lg:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+              <span>上市全域漲跌價動態演變</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-twRed/20 text-twRed border border-twRed/30 font-semibold">2026/11/11 觀測</span>
+            </h1>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">跨期廣度分析與動能反轉演變模型 (近30日 ~ 當日)</p>
+        </div>
+      </div>
+
+      <!-- 快速統計摘要徽章 -->
+      <div class="flex items-center gap-2 sm:gap-3 text-xs font-mono-num">
+        <div class="bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800 flex items-center gap-2">
+          <span class="text-slate-400">當日上漲</span>
+          <span class="text-twRed font-bold text-sm">821 <span class="text-xs font-normal">(59.1%)</span></span>
+        </div>
+        <div class="bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800 flex items-center gap-2">
+          <span class="text-slate-400">當日下跌</span>
+          <span class="text-twGreen font-bold text-sm">454 <span class="text-xs font-normal">(32.7%)</span></span>
+        </div>
+        <div class="bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800 hidden sm:flex items-center gap-2">
+          <span class="text-slate-400">漲跌停比</span>
+          <span class="text-amber-400 font-bold text-sm">30 : 2 <span class="text-xs text-slate-400">(15x)</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6 space-y-6">
+
+    <!-- 動畫播放控制條 -->
+    <div class="bg-panel border border-panelBorder rounded-2xl p-4 lg:p-5 shadow-2xl relative overflow-hidden">
+      <div class="flex flex-col lg:flex-row items-center justify-between gap-4 mb-4">
+        <div class="flex items-center gap-3 w-full lg:w-auto">
+          <button id="playBtn" class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-twRed hover:bg-rose-600 active:scale-95 text-white font-semibold text-sm transition-all shadow-lg shadow-rose-950/40">
+            <svg id="playIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span id="playText">自動播放演變</span>
+          </button>
+          <button id="stepPrevBtn" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button id="stepNextBtn" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <div class="h-6 w-px bg-slate-800 mx-1 hidden sm:block"></div>
+          <div class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">
+            <span class="text-xs text-slate-400">播放速度:</span>
+            <button id="speedBtn" class="text-xs font-mono-num font-bold text-amber-400 hover:text-amber-300 px-1">1.2s</button>
+          </div>
+        </div>
+
+        <!-- 當前週期標籤顯示 -->
+        <div class="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
+          <div class="text-right">
+            <span class="text-xs text-slate-400 block" id="periodRangeText">報表區間: 2026/09/24 ~ 2026/11/11</span>
+            <span class="text-lg font-black tracking-wide text-white" id="currentPeriodTitle">近 30 日累積架構</span>
+          </div>
+          <div id="statusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            中線空方壓制
+          </div>
+        </div>
+      </div>
+
+      <!-- 時間軸進度條與步進點 -->
+      <div class="relative pt-2 pb-1">
+        <input id="timelineSlider" type="range" min="0" max="6" value="0" step="1" 
+               class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer slider-thumb focus:outline-none transition-all">
+        <div class="flex justify-between mt-2.5 text-xs font-mono-num text-slate-400">
+          <button class="step-label hover:text-white transition-colors cursor-pointer" data-index="0">近30日</button>
+          <button class="step-label hover:text-white transition-colors cursor-pointer" data-index="1">近20日</button>
+          <button class="step-label hover:text-white transition-colors cursor-pointer" data-index="2">近15日</button>
+          <button class="step-label hover:text-white transition-colors cursor-pointer" data-index="3">近10日</button>
+          <button class="step-label hover:text-white transition-colors cursor-pointer" data-index="4">近5日</button>
+          <button class="step-label hover:text-white transition-colors cursor-pointer" data-index="5">近3日</button>
+          <button class="step-label hover:text-white transition-colors cursor-pointer text-twRed font-bold" data-index="6">當日爆發</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 核心視覺化看板：兩欄佈局 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- 左欄：動態多空拔河與佔比能量儀表 (7欄) -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <!-- 卡片 1: 多空天秤與家數對比 (動態流暢過渡) -->
+        <div class="bg-panel border border-panelBorder rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">多空累積家次拔河力量</h2>
+            </div>
+            <div class="text-xs font-mono-num bg-slate-900 border border-slate-800 px-2.5 py-1 rounded text-slate-300">
+              多空比 (漲/跌): <span id="bullBearRatio" class="font-bold text-rose-400 text-sm">0.77</span>
+            </div>
+          </div>
+
+          <!-- 視覺化天平條 (雙向伸展) -->
+          <div class="space-y-2 mb-6">
+            <div class="flex justify-between text-xs font-mono-num">
+              <span class="text-twRed font-semibold flex items-center gap-1">
+                ▲ 上漲 <span id="upCountDisplay">16,425</span> 次 (<span id="upPercentDisplay">43.5%</span>)
+              </span>
+              <span class="text-twGreen font-semibold flex items-center gap-1">
+                ▼ 下跌 <span id="downCountDisplay">21,294</span> 次 (<span id="downPercentDisplay">56.5%</span>)
+              </span>
+            </div>
+            <div class="h-6 w-full bg-slate-900 rounded-xl overflow-hidden flex p-1 gap-1 border border-slate-800">
+              <div id="upEnergyBar" class="h-full bg-gradient-to-r from-rose-600 to-twRed rounded-lg transition-all duration-700 ease-out flex items-center justify-start pl-2 text-[10px] font-bold text-white shadow-lg" style="width: 43.5%;">
+                <span id="upEnergyBarText">43.5%</span>
+              </div>
+              <div id="downEnergyBar" class="h-full bg-gradient-to-l from-emerald-600 to-twGreen rounded-lg transition-all duration-700 ease-out flex items-center justify-end pr-2 text-[10px] font-bold text-white shadow-lg" style="width: 56.5%;">
+                <span id="downEnergyBarText">56.5%</span>
+              </div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500">
+              <span>← 多方壓倒性佔優</span>
+              <span class="text-slate-400">多空中軸線 1.0</span>
+              <span>空方沉重套牢 →</span>
+            </div>
+          </div>
+
+          <!-- 細部結構三等分卡片 -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-slate-900/90 border border-rose-950/60 p-3.5 rounded-xl">
+              <div class="text-[11px] text-slate-400 mb-1 flex items-center justify-between">
+                <span>累積上漲</span>
+                <span class="text-twRed text-xs">▲</span>
+              </div>
+              <div class="text-lg lg:text-xl font-bold font-mono-num text-twRed" id="cardUpVal">16,425</div>
+              <div class="text-[10px] text-slate-400 mt-1" id="cardUpSub">當日佔比 5.00%</div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 p-3.5 rounded-xl">
+              <div class="text-[11px] text-slate-400 mb-1 flex items-center justify-between">
+                <span>累積持平</span>
+                <span class="text-slate-400 text-xs">■</span>
+              </div>
+              <div class="text-lg lg:text-xl font-bold font-mono-num text-slate-300" id="cardFlatVal">3,434</div>
+              <div class="text-[10px] text-slate-400 mt-1" id="cardFlatSub">當日佔比 2.94%</div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-emerald-950/60 p-3.5 rounded-xl">
+              <div class="text-[11px] text-slate-400 mb-1 flex items-center justify-between">
+                <span>累積下跌</span>
+                <span class="text-twGreen text-xs">▼</span>
+              </div>
+              <div class="text-lg lg:text-xl font-bold font-mono-num text-twGreen" id="cardDownVal">21,294</div>
+              <div class="text-[10px] text-slate-400 mt-1" id="cardDownSub">當日佔比 2.13%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 卡片 2: 當日數據對累積池的「動態滲透力 (Thrust Impact)」 -->
+        <div class="bg-panel border border-panelBorder rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">當日推力佔累積總量比重 (單日佔比)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">數值越高代表當日行情對該週期的主導力越震撼</p>
+            </div>
+            <span class="text-xs text-slate-400 font-mono-num">分子: 11/11 單日數值</span>
+          </div>
+
+          <div class="space-y-4">
+            <!-- 上漲佔比 -->
+            <div>
+              <div class="flex justify-between text-xs mb-1 font-mono-num">
+                <span class="text-slate-300 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-twRed"></span> 當日上漲佔累積 (821 家)
+                </span>
+                <span id="thrustUpPercent" class="text-twRed font-bold">5.00%</span>
+              </div>
+              <div class="w-full bg-slate-900 rounded-full h-3 overflow-hidden border border-slate-800">
+                <div id="thrustUpBar" class="h-full bg-twRed rounded-full transition-all duration-700 ease-out" style="width: 5.00%;"></div>
+              </div>
+            </div>
+
+            <!-- 下跌佔比 -->
+            <div>
+              <div class="flex justify-between text-xs mb-1 font-mono-num">
+                <span class="text-slate-300 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-twGreen"></span> 當日下跌佔累積 (454 家)
+                </span>
+                <span id="thrustDownPercent" class="text-twGreen font-bold">2.13%</span>
+              </div>
+              <div class="w-full bg-slate-900 rounded-full h-3 overflow-hidden border border-slate-800">
+                <div id="thrustDownBar" class="h-full bg-twGreen rounded-full transition-all duration-700 ease-out" style="width: 2.13%;"></div>
+              </div>
+            </div>
+
+            <!-- 漲停 vs 跌停極端動能 -->
+            <div class="pt-3 border-t border-slate-800/80">
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="bg-rose-950/20 border border-rose-900/40 rounded-xl p-3">
+                  <div class="text-slate-400 text-[11px] mb-1">當日漲停 (30家) 佔累積比</div>
+                  <div class="text-base font-bold font-mono-num text-twRed" id="thrustLimitUp">5.60%</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5" id="limitUpCountText">累積 536 家次</div>
+                </div>
+                <div class="bg-emerald-950/20 border border-emerald-900/40 rounded-xl p-3">
+                  <div class="text-slate-400 text-[11px] mb-1">當日跌停 (2家) 佔累積比</div>
+                  <div class="text-base font-bold font-mono-num text-twGreen" id="thrustLimitDown">1.05%</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5" id="limitDownCountText">累積 191 家次</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 右欄：跨週期全局演變曲線與智能解讀 (5欄) -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- 卡片 3: 全週期多空比反轉曲線圖 (Chart.js) -->
+        <div class="bg-panel border border-panelBorder rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">週期跨距多空比 (B/S Ratio) 演變</h2>
+              <span class="text-[10px] bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2 py-0.5 rounded font-mono-num">
+                &gt;1.0 進入多頭強勢區
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">
+              隨著統計週期縮短至近3日，多空比自 <span class="text-slate-300 font-mono-num font-bold">0.58</span> 狂飆至 <span class="text-twRed font-mono-num font-bold">2.02</span>，呈垂直翻轉。
+            </p>
+          </div>
+
+          <div class="h-56 relative w-full">
+            <canvas id="ratioTrendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 卡片 4: 盤勢核心結構演變判讀 (隨時間動態變化) -->
+        <div class="bg-panel border border-panelBorder rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">本期架構動態量化解讀</h2>
+          </div>
+
+          <div class="bg-slate-900/90 rounded-xl p-4 border border-slate-800 text-xs leading-relaxed space-y-2 text-slate-300 min-h-[140px] flex flex-col justify-center" id="dynamicInsightBox">
+            <!-- 內容由 JS 依據滑桿動態注入 -->
+          </div>
+
+          <!-- 關鍵技術亮點提示 -->
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+            <span class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-twRed"></span>
+              廣度修復訊號確立
+            </span>
+            <span>跌停僅 2 家 (極致低檔鈍化)</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- 底部全週期對照總表 (直觀對比) -->
+    <div class="bg-panel border border-panelBorder rounded-2xl p-5 shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">全景週期累積數據矩陣對照</h2>
+        <span class="text-xs text-slate-400">點擊任意行可直接切換視角</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left font-mono-num">
+          <thead>
+            <tr class="text-slate-400 border-b border-slate-800 bg-slate-900/50">
+              <th class="py-2.5 px-3">統計週期</th>
+              <th class="py-2.5 px-3">區間日期</th>
+              <th class="py-2.5 px-3 text-twRed">累積上漲 (當日佔比)</th>
+              <th class="py-2.5 px-3 text-twGreen">累積下跌 (當日佔比)</th>
+              <th class="py-2.5 px-3 text-amber-400">漲停 / 跌停 (當日佔)</th>
+              <th class="py-2.5 px-3">多空比 (漲/跌)</th>
+              <th class="py-2.5 px-3 text-right">趨勢狀態</th>
+            </tr>
+          </thead>
+          <tbody id="matrixTableBody" class="divide-y divide-slate-800/60 text-slate-300">
+            <!-- 由 JS 自動填入 -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-panelBorder/60 py-4 px-4 text-center text-xs text-slate-400 font-mono-num">
+    2026/11/11 台股全域漲跌數據可視化模型 · 系統時間 2026-11-11
+  </footer>
+
+  <!-- 核心資料與互動邏輯 -->
+  <script>
+    // 原始完整數據集 (由大至小排，以及當日特別展示)
+    const datasets = [
+      {
+        id: '30d',
+        title: '近 30 日累積架構',
+        dateRange: '2026/09/24 ~ 2026/11/11',
+        up: 16425,
+        upPctOfTotal: 5.00,
+        down: 21294,
+        downPctOfTotal: 2.13,
+        flat: 3434,
+        flatPctOfTotal: 2.94,
+        limitUp: 536,
+        limitUpPct: 5.60,
+        limitDown: 191,
+        limitDownPct: 1.05,
+        ratio: 0.77,
+        status: '長期空方主導',
+        statusColor: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+        insight: '過去 30 個交易日中，市場累積下跌逾 2.1 萬次，多空累積比僅 0.77。在長達一個半月的區間內，空方佔據絕對控制權，指數經歷了廣泛的籌碼清洗與整理。'
+      },
+      {
+        id: '20d',
+        title: '近 20 日累積架構',
+        dateRange: '2026/10/13 ~ 2026/11/11',
+        up: 10266,
+        upPctOfTotal: 8.00,
+        down: 15077,
+        downPctOfTotal: 3.01,
+        flat: 2114,
+        flatPctOfTotal: 4.78,
+        limitUp: 356,
+        limitUpPct: 8.43,
+        limitDown: 176,
+        limitDownPct: 1.14,
+        ratio: 0.68,
+        status: '空方擴散延續',
+        statusColor: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+        insight: '月線級別（近 20 日）多空比降至 0.68，下跌家次高達 15,077 家，顯示十月中下旬台股經歷顯著修正波，大多數股票處於均線下彎的空方修正期。'
+      },
+      {
+        id: '15d',
+        title: '近 15 日累積架構',
+        dateRange: '2026/10/20 ~ 2026/11/11',
+        up: 7591,
+        upPctOfTotal: 10.82,
+        down: 11495,
+        downPctOfTotal: 3.95,
+        flat: 1531,
+        flatPctOfTotal: 6.60,
+        limitUp: 292,
+        limitUpPct: 10.27,
+        limitDown: 145,
+        limitDownPct: 1.38,
+        ratio: 0.66,
+        status: '賣壓築底尋求支撐',
+        statusColor: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
+        insight: '近 15 日區間多空比 0.66。當日上漲佔近 15 日累積比例首度突破雙位數來到 10.82%，而當日下跌佔比僅 3.95%，低檔承接買盤開始湧現。'
+      },
+      {
+        id: '10d',
+        title: '近 10 日累積架構',
+        dateRange: '2026/10/29 ~ 2026/11/11',
+        up: 4693,
+        upPctOfTotal: 17.49,
+        down: 8153,
+        downPctOfTotal: 5.57,
+        flat: 911,
+        flatPctOfTotal: 11.09,
+        limitUp: 226,
+        limitUpPct: 13.27,
+        limitDown: 136,
+        limitDownPct: 1.47,
+        ratio: 0.58,
+        status: '空頭動能極致轉折點',
+        statusColor: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+        insight: '近 10 日為整波下跌的「能量冰點」（多空比創低至 0.58，累積下跌 8153 家）。但請注意！當日 11/11 單日上漲 821 家竟吃下整整 10 天累積的 17.49%，預告重大反轉一觸即發。'
+      },
+      {
+        id: '5d',
+        title: '近 5 日累積架構',
+        dateRange: '2026/11/05 ~ 2026/11/11',
+        up: 2994,
+        upPctOfTotal: 27.42,
+        down: 3518,
+        downPctOfTotal: 12.91,
+        flat: 377,
+        flatPctOfTotal: 26.79,
+        limitUp: 186,
+        limitUpPct: 16.13,
+        limitDown: 83,
+        limitDownPct: 2.41,
+        ratio: 0.85,
+        status: '多方強勢反攻收復失土',
+        statusColor: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
+        insight: '週線級別（近 5 日）多空比大幅自 0.58 彈升回 0.85。當日跌停僅 2 家，佔近 5 日累積跌停（83家）的 2.41%，意味著市場恐慌停損賣壓已經徹底宣洩完畢。'
+      },
+      {
+        id: '3d',
+        title: '近 3 日累積架構',
+        dateRange: '2026/11/09 ~ 2026/11/11',
+        up: 2589,
+        upPctOfTotal: 31.71,
+        down: 1279,
+        downPctOfTotal: 35.50,
+        flat: 264,
+        flatPctOfTotal: 38.26,
+        limitUp: 176,
+        limitUpPct: 17.05,
+        limitDown: 6,
+        limitDownPct: 33.33,
+        ratio: 2.02,
+        status: '極短線多方絕對碾壓',
+        statusColor: 'bg-rose-500/20 text-twRed border-rose-500/40 glow-red',
+        insight: '近 3 日多空比暴衝至 2.02（上漲 2589 vs 下跌 1279），多方完全翻轉盤面！累積 3 天跌停僅 6 家次，盤面形成典型「全面攻擊波」，資金大舉回流各族群。'
+      },
+      {
+        id: '1d',
+        title: '2026/11/11 當日全域爆發',
+        dateRange: '2026/11/11 單日表現 (總家數 1,390)',
+        up: 821,
+        upPctOfTotal: 59.06, // 當日佔全體家數
+        down: 454,
+        downPctOfTotal: 32.66,
+        flat: 101,
+        flatPctOfTotal: 7.27,
+        limitUp: 30,
+        limitUpPct: 2.16,
+        limitDown: 2,
+        limitDownPct: 0.14,
+        ratio: 1.81,
+        status: '廣度推力 (Breadth Thrust)',
+        statusColor: 'bg-twRed text-white shadow-lg shadow-rose-900/50',
+        insight: '【當日核心結論】單日上漲 59.06%，漲停 30 家 vs 跌停 2 家，比率高達 15:1！空方動能幾乎歸零。這是一次標準的「市場廣度推力（Breadth Thrust）」，暗示空頭抵抗力崩解，後續多頭輪動架構確立。'
+      }
+    ];
+
+    let currentIndex = 0;
+    let isPlaying = false;
+    let playInterval = null;
+    let playSpeed = 1600; // 毫秒
+    let ratioChart = null;
+
+    // DOM 元素
+    const slider = document.getElementById('timelineSlider');
+    const playBtn = document.getElementById('playBtn');
+    const playIcon = document.getElementById('playIcon');
+    const playText = document.getElementById('playText');
+    const speedBtn = document.getElementById('speedBtn');
+    const stepPrevBtn = document.getElementById('stepPrevBtn');
+    const stepNextBtn = document.getElementById('stepNextBtn');
+    const periodRangeText = document.getElementById('periodRangeText');
+    const currentPeriodTitle = document.getElementById('currentPeriodTitle');
+    const statusBadge = document.getElementById('statusBadge');
+
+    const bullBearRatio = document.getElementById('bullBearRatio');
+    const upCountDisplay = document.getElementById('upCountDisplay');
+    const downCountDisplay = document.getElementById('downCountDisplay');
+    const upPercentDisplay = document.getElementById('upPercentDisplay');
+    const downPercentDisplay = document.getElementById('downPercentDisplay');
+    const upEnergyBar = document.getElementById('upEnergyBar');
+    const downEnergyBar = document.getElementById('downEnergyBar');
+    const upEnergyBarText = document.getElementById('upEnergyBarText');
+    const downEnergyBarText = document.getElementById('downEnergyBarText');
+
+    const cardUpVal = document.getElementById('cardUpVal');
+    const cardUpSub = document.getElementById('cardUpSub');
+    const cardFlatVal = document.getElementById('cardFlatVal');
+    const cardFlatSub = document.getElementById('cardFlatSub');
+    const cardDownVal = document.getElementById('cardDownVal');
+    const cardDownSub = document.getElementById('cardDownSub');
+
+    const thrustUpPercent = document.getElementById('thrustUpPercent');
+    const thrustUpBar = document.getElementById('thrustUpBar');
+    const thrustDownPercent = document.getElementById('thrustDownPercent');
+    const thrustDownBar = document.getElementById('thrustDownBar');
+    const thrustLimitUp = document.getElementById('thrustLimitUp');
+    const thrustLimitDown = document.getElementById('thrustLimitDown');
+    const limitUpCountText = document.getElementById('limitUpCountText');
+    const limitDownCountText = document.getElementById('limitDownCountText');
+    const dynamicInsightBox = document.getElementById('dynamicInsightBox');
+
+    // 格式化千分位
+    const fmt = num => num.toLocaleString();
+
+    // 更新介面展示
+    function updateView(idx) {
+      currentIndex = idx;
+      slider.value = idx;
+      const data = datasets[idx];
+
+      // 頂部標籤更新
+      periodRangeText.textContent = `報表區間: ${data.dateRange}`;
+      currentPeriodTitle.textContent = data.title;
+      statusBadge.textContent = data.status;
+      statusBadge.className = `px-3 py-1 rounded-full text-xs font-bold transition-all duration-300 ${data.statusColor}`;
+
+      // 多空拔河
+      bullBearRatio.textContent = data.ratio.toFixed(2);
+      if (data.ratio >= 1.0) {
+        bullBearRatio.className = "font-bold text-twRed text-base";
+      } else {
+        bullBearRatio.className = "font-bold text-twGreen text-base";
+      }
+
+      const totalUpDown = data.up + data.down;
+      const upPct = ((data.up / totalUpDown) * 100).toFixed(1);
+      const downPct = ((data.down / totalUpDown) * 100).toFixed(1);
+
+      upCountDisplay.textContent = fmt(data.up);
+      downCountDisplay.textContent = fmt(data.down);
+      upPercentDisplay.textContent = `${upPct}%`;
+      downPercentDisplay.textContent = `${downPct}%`;
+
+      upEnergyBar.style.width = `${upPct}%`;
+      downEnergyBar.style.width = `${downPct}%`;
+      upEnergyBarText.textContent = `${upPct}%`;
+      downEnergyBarText.textContent = `${downPct}%`;
+
+      // 三卡片數據
+      cardUpVal.textContent = fmt(data.up);
+      cardFlatVal.textContent = fmt(data.flat);
+      cardDownVal.textContent = fmt(data.down);
+
+      if (idx === 6) {
+        cardUpSub.textContent = `佔當日全體 59.06%`;
+        cardFlatSub.textContent = `佔當日全體 7.27%`;
+        cardDownSub.textContent = `佔當日全體 32.66%`;
+      } else {
+        cardUpSub.textContent = `當日佔比 ${data.upPctOfTotal.toFixed(2)}%`;
+        cardFlatSub.textContent = `當日佔比 ${data.flatPctOfTotal.toFixed(2)}%`;
+        cardDownSub.textContent = `當日佔比 ${data.downPctOfTotal.toFixed(2)}%`;
+      }
+
+      // 當日推力滲透
+      if (idx === 6) {
+        thrustUpPercent.textContent = `59.06% (整體佔比)`;
+        thrustUpBar.style.width = `59.06%`;
+        thrustDownPercent.textContent = `32.66% (整體佔比)`;
+        thrustDownBar.style.width = `32.66%`;
+        thrustLimitUp.textContent = `30 家 (2.16%)`;
+        thrustLimitDown.textContent = `2 家 (0.14%)`;
+        limitUpCountText.textContent = `漲跌停比達 15.0 倍`;
+        limitDownCountText.textContent = `空方摜壓動能熄火`;
+      } else {
+        thrustUpPercent.textContent = `${data.upPctOfTotal.toFixed(2)}%`;
+        thrustUpBar.style.width = `${Math.min(data.upPctOfTotal * 2.5, 100)}%`; // 依比例尺放大呈現
+        thrustDownPercent.textContent = `${data.downPctOfTotal.toFixed(2)}%`;
+        thrustDownBar.style.width = `${Math.min(data.downPctOfTotal * 2.5, 100)}%`;
+
+        thrustLimitUp.textContent = `${data.limitUpPct.toFixed(2)}%`;
+        thrustLimitDown.textContent = `${data.limitDownPct.toFixed(2)}%`;
+        limitUpCountText.textContent = `累積 ${fmt(data.limitUp)} 家次 (當日佔 30)`;
+        limitDownCountText.textContent = `累積 ${fmt(data.limitDown)} 家次 (當日佔 2)`;
+      }
+
+      // 解讀文字
+      dynamicInsightBox.innerHTML = `
+        <div class="flex items-center gap-2 text-white font-bold mb-1">
+          <span class="w-2 h-2 rounded-full ${data.ratio >= 1.0 ? 'bg-twRed' : 'bg-twGreen'}"></span>
+          <span>${data.title}：${data.status}</span>
+        </div>
+        <p class="text-slate-300 leading-relaxed">${data.insight}</p>
+      `;
+
+      // 高亮對照表行
+      highlightTableRow(idx);
+
+      // 同步圖表的高亮柱體
+      if (ratioChart) {
+        ratioChart.data.datasets[0].backgroundColor = datasets.map((d, i) => 
+          i === idx ? '#ffffff' : (d.ratio >= 1.0 ? '#ff334b' : '#00d26a')
+        );
+        ratioChart.data.datasets[0].borderColor = datasets.map((d, i) => 
+          i === idx ? '#ffffff' : (d.ratio >= 1.0 ? '#ff334b' : '#00d26a')
+        );
+        ratioChart.update();
+      }
+    }
+
+    // 初始化 Chart.js 趨勢圖
+    function initChart() {
+      const ctx = document.getElementById('ratioTrendChart').getContext('2d');
+      const labels = datasets.map(d => d.id === '1d' ? '當日' : d.id.toUpperCase());
+      const ratios = datasets.map(d => d.ratio);
+
+      ratioChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: '多空比 (B/S Ratio)',
+            data: ratios,
+            backgroundColor: datasets.map((d, i) => i === currentIndex ? '#ffffff' : (d.ratio >= 1.0 ? '#ff334b' : '#00d26a')),
+            borderColor: datasets.map((d, i) => i === currentIndex ? '#ffffff' : (d.ratio >= 1.0 ? '#ff334b' : '#00d26a')),
+            borderWidth: 1.5,
+            borderRadius: 6,
+            maxBarThickness: 32
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1e293b',
+              titleColor: '#f8fafc',
+              bodyColor: '#f1f5f9',
+              borderColor: '#334155',
+              borderWidth: 1,
+              callbacks: {
+                label: function(context) {
+                  return ` 多空累積比: ${context.parsed.y.toFixed(2)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              suggestedMax: 2.2,
+              grid: {
+                color: 'rgba(51, 65, 85, 0.4)'
+              },
+              ticks: {
+                color: '#94a3b8',
+                font: { family: 'JetBrains Mono', size: 10 }
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: '#94a3b8',
+                font: { family: 'JetBrains Mono', size: 11 }
+              }
+            }
+          },
+          onClick: (evt, elements) => {
+            if (elements.length > 0) {
+              const clickedIdx = elements[0].index;
+              updateView(clickedIdx);
+              if (isPlaying) togglePlay();
+            }
+          }
+        }
+      });
+    }
+
+    // 建立總表
+    function renderTable() {
+      const tbody = document.getElementById('matrixTableBody');
+      tbody.innerHTML = '';
+      datasets.forEach((item, i) => {
+        const tr = document.createElement('tr');
+        tr.id = `row-${i}`;
+        tr.className = "hover:bg-slate-800/50 cursor-pointer transition-colors";
+        tr.onclick = () => {
+          updateView(i);
+          if (isPlaying) togglePlay();
+        };
+
+        const isToday = item.id === '1d';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-semibold ${isToday ? 'text-twRed font-bold' : 'text-slate-200'}">
+            ${item.id === '1d' ? '當日爆發 (11/11)' : item.title.replace('累積架構', '')}
+          </td>
+          <td class="py-2.5 px-3 text-slate-400 text-[11px]">${item.dateRange.replace(' (總家數 1,390)', '')}</td>
+          <td class="py-2.5 px-3 text-twRed font-medium">
+            ${fmt(item.up)} <span class="text-[10px] text-slate-400">(${isToday ? '59.1%' : item.upPctOfTotal.toFixed(1) + '%'})</span>
+          </td>
+          <td class="py-2.5 px-3 text-twGreen font-medium">
+            ${fmt(item.down)} <span class="text-[10px] text-slate-400">(${isToday ? '32.7%' : item.downPctOfTotal.toFixed(1) + '%'})</span>
+          </td>
+          <td class="py-2.5 px-3 font-mono-num">
+            <span class="text-twRed font-bold">${item.limitUp}</span> / 
+            <span class="text-twGreen font-bold">${item.limitDown}</span>
+            <span class="text-[10px] text-slate-400 ml-1">(${item.limitUpPct.toFixed(1)}% / ${item.limitDownPct.toFixed(1)}%)</span>
+          </td>
+          <td class="py-2.5 px-3 font-bold ${item.ratio >= 1.0 ? 'text-twRed' : 'text-slate-300'}">
+            ${item.ratio.toFixed(2)}
+          </td>
+          <td class="py-2.5 px-3 text-right">
+            <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${item.statusColor}">
+              ${item.status}
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function highlightTableRow(idx) {
+      datasets.forEach((_, i) => {
+        const row = document.getElementById(`row-${i}`);
+        if (row) {
+          if (i === idx) {
+            row.className = "bg-rose-500/15 border-l-4 border-twRed font-semibold cursor-pointer transition-colors";
+          } else {
+            row.className = "hover:bg-slate-800/50 cursor-pointer transition-colors";
+          }
+        }
+      });
+    }
+
+    // 播放邏輯
+    function togglePlay() {
+      if (isPlaying) {
+        clearInterval(playInterval);
+        isPlaying = false;
+        playText.textContent = "繼續播放";
+        playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+        playBtn.classList.remove('bg-amber-600', 'hover:bg-amber-500');
+        playBtn.classList.add('bg-twRed', 'hover:bg-rose-600');
+      } else {
+        isPlaying = true;
+        playText.textContent = "暫停演變";
+        playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+        playBtn.classList.remove('bg-twRed', 'hover:bg-rose-600');
+        playBtn.classList.add('bg-amber-600', 'hover:bg-amber-500');
+
+        playInterval = setInterval(() => {
+          let next = (currentIndex + 1) % datasets.length;
+          updateView(next);
+        }, playSpeed);
+      }
+    }
+
+    // 事件監聽綁定
+    slider.addEventListener('input', (e) => {
+      updateView(parseInt(e.target.value));
+      if (isPlaying) togglePlay();
+    });
+
+    playBtn.addEventListener('click', togglePlay);
+
+    stepPrevBtn.addEventListener('click', () => {
+      let prev = (currentIndex - 1 + datasets.length) % datasets.length;
+      updateView(prev);
+      if (isPlaying) togglePlay();
+    });
+
+    stepNextBtn.addEventListener('click', () => {
+      let next = (currentIndex + 1) % datasets.length;
+      updateView(next);
+      if (isPlaying) togglePlay();
+    });
+
+    // 點擊步進刻度
+    document.querySelectorAll('.step-label').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-index'));
+        updateView(idx);
+        if (isPlaying) togglePlay();
+      });
+    });
+
+    // 速度切換
+    speedBtn.addEventListener('click', () => {
+      if (playSpeed === 1600) {
+        playSpeed = 900;
+        speedBtn.textContent = '0.9s (快)';
+      } else if (playSpeed === 900) {
+        playSpeed = 2400;
+        speedBtn.textContent = '2.4s (慢)';
+      } else {
+        playSpeed = 1600;
+        speedBtn.textContent = '1.6s';
+      }
+      if (isPlaying) {
+        clearInterval(playInterval);
+        playInterval = setInterval(() => {
+          let next = (currentIndex + 1) % datasets.length;
+          updateView(next);
+        }, playSpeed);
+      }
+    });
+
+    // 鍵盤左右鍵切換支援
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        let next = (currentIndex + 1) % datasets.length;
+        updateView(next);
+      } else if (e.key === 'ArrowLeft') {
+        let prev = (currentIndex - 1 + datasets.length) % datasets.length;
+        updateView(prev);
+      }
+    });
+
+    // 頁面加載完成後啟動
+    window.onload = function() {
+      initChart();
+      renderTable();
+      updateView(0);
+      // 預設 1 秒後自動開始動態播放一次演變過程
+      setTimeout(() => {
+        togglePlay();
+      }, 700);
+    };
+  </script>
+</body>
+</html>
