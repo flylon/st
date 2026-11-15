@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026/11/13 台股市場多空動態儀表板</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Sans TC & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            terminal: {
+              bg: '#090d16',
+              card: '#111827',
+              border: '#1f2937',
+              accent: '#3b82f6',
+            },
+            bull: '#ef4444', // 台股慣例：紅漲
+            bear: '#10b981', // 台股慣例：綠跌
+            flat: '#94a3b8', // 持平：銀灰
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 金融終端細膩質感與捲軸優化 */
+    body {
+      background-color: #090d16;
+      color: #f8fafc;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(239, 68, 68, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.06) 0%, transparent 40%);
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+    }
+    .tab-btn {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(239, 68, 68, 0.08));
+      border-color: #ef4444;
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.25);
+    }
+    .tab-btn.active-bear {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(16, 185, 129, 0.08));
+      border-color: #10b981;
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 24px rgba(239, 68, 68, 0.85); }
+    }
+    .play-glow {
+      animation: pulse-glow 2.2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-bull selection:text-white pb-10">
+
+  <!-- 頂部導覽與即時狀態列 -->
+  <header class="border-b border-slate-800/80 bg-slate-950/80 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-rose-700 flex items-center justify-center shadow-lg shadow-red-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">台股市場多空動態雷達</h1>
+            <span class="px-2 py-0.5 text-xs font-mono font-semibold rounded-md bg-slate-800 text-slate-300 border border-slate-700">2026/11/13</span>
+          </div>
+          <p class="text-xs text-slate-400">多週期廣度結構演變｜紅漲綠跌終端視覺化系統</p>
+        </div>
+      </div>
+
+      <!-- 圖例說明 -->
+      <div class="flex items-center gap-4 text-xs sm:text-sm bg-slate-900/90 px-3.5 py-2 rounded-xl border border-slate-800">
+        <span class="flex items-center gap-1.5 font-medium text-red-400">
+          <span class="w-2.5 h-2.5 rounded-full bg-bull inline-block shadow-[0_0_8px_#ef4444]"></span>上漲 / 多方
+        </span>
+        <span class="flex items-center gap-1.5 font-medium text-emerald-400">
+          <span class="w-2.5 h-2.5 rounded-full bg-bear inline-block shadow-[0_0_8px_#10b981]"></span>下跌 / 空方
+        </span>
+        <span class="flex items-center gap-1.5 font-medium text-slate-400">
+          <span class="w-2.5 h-2.5 rounded-full bg-flat inline-block"></span>持平
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+    <!-- 1. 頂部「一眼看懂結論看板」與「自動時間軸播放控制」 -->
+    <section class="glass-panel rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-64 h-64 bg-red-500/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+      
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <!-- 核心結論文字 -->
+        <div class="space-y-2 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-red-500/15 text-red-400 border border-red-500/30">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+            核心判讀：中長線空方消化 ➔ 近5日黃金交叉 ➔ 11/13 多方全面爆發
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+            短線結構正式<span class="text-bull">由綠翻紅</span>！近5日累積上漲反超下跌，當日漲停家數達跌停 <span class="font-mono text-amber-400 underline decoration-amber-500/50 underline-offset-4">9.0 倍</span>
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            近 10～30 日累積下跌占比仍達 50.9%～55.0%，但<strong class="text-white">近 5 日累積上漲占比躍升至 57.15%</strong> 完成多空反轉；11/13 當日上漲 986 家更一舉貢獻近 3 日累積上漲數的 <strong class="text-red-400 font-mono">45.48%</strong>，賣壓大幅萎縮。
+          </p>
+        </div>
+
+        <!-- 播放動態演變按鈕 -->
+        <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 shrink-0">
+          <button id="playTimelineBtn" type="button"
+            class="play-glow cursor-pointer px-5 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all active:scale-95 shadow-lg">
+            <span id="playIcon" class="text-lg leading-none">▶</span>
+            <span id="playBtnText">播放市場由空翻多動態演變</span>
+          </button>
+          <span id="playProgressHint" class="text-xs text-slate-400 text-center lg:text-right font-mono">
+            目前檢視：<strong id="currentPeriodLabel" class="text-white">11/13 當日 (staticDays=5)</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- 週期快速切換按鈕列 (由長至短排列，符合時間演進直覺) -->
+      <div class="mt-6 pt-5 border-t border-slate-800/80">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">點選時間週期切換檢視（由長線至當日）：</span>
+          <span class="text-xs text-slate-500 hidden sm:inline">點擊任一按鈕或使用上方自動播放</span>
+        </div>
+        <div id="periodSelector" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+          <!-- 由 JS 動態生成 7 個週期按鈕 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 主視覺雙圖表區：左側趨勢線圖 + 右側多空結構圓餅圖 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- 2. 左側主圖：多空力道演變動態趨勢線圖 (7欄) -->
+      <section class="lg:col-span-7 glass-panel rounded-2xl p-5 flex flex-col justify-between relative">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span>多空力道演變動態趨勢線圖</span>
+              <span class="text-xs font-normal px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">★ 近10日→近5日 黃金交叉</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">上漲家數占比 (紅線) vs 下跌家數占比 (綠線) 跨週期軌跡｜移動滑鼠可檢視詳情</p>
+          </div>
+          <button id="replayLineBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+            ↻ 重播曲線動畫
+          </button>
+        </div>
+
+        <!-- Canvas 容器 -->
+        <div id="trendCanvasWrapper" class="relative w-full h-[320px] sm:h-[360px] select-none">
+          <canvas id="trendCanvas" class="w-full h-full block rounded-xl"></canvas>
+          <!-- 浮動提示框 (Tooltip) -->
+          <div id="trendTooltip" class="pointer-events-none opacity-0 transition-opacity duration-150 absolute z-20 bg-slate-950/95 border border-slate-700 rounded-xl p-3 shadow-2xl text-xs min-w-[205px] backdrop-blur-md">
+            <!-- JS 動態填入 -->
+          </div>
+        </div>
+
+        <!-- 趨勢圖底部重點提示條 -->
+        <div class="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>反轉關鍵：<strong class="text-slate-200">近5日</strong> 上漲占比由 40.44% 跳升至 <strong class="text-bull font-mono">57.15%</strong>，下跌占比由 52.96% 驟降至 <strong class="text-bear font-mono">36.07%</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 右側主圖：即時多空結構動態圓餅圖 (5欄) -->
+      <section class="lg:col-span-5 glass-panel rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white">即時多空結構動態圓餅圖</h3>
+            <p id="donutSubtitle" class="text-xs text-slate-400 mt-0.5">報表區間：20261113 (staticDays=5)</p>
+          </div>
+          <span id="regimeBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/40">
+            多方爆發
+          </span>
+        </div>
+
+        <!-- 圓餅圖 Canvas 容器 -->
+        <div id="donutCanvasWrapper" class="relative w-full h-[240px] sm:h-[260px] flex items-center justify-center">
+          <canvas id="donutCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- 該週期精確數據明細卡 -->
+        <div id="periodDetailBox" class="mt-2 bg-slate-950/70 rounded-xl p-3.5 border border-slate-800/90 space-y-2.5">
+          <!-- JS 動態更新家數、占比、當日占累積比、漲跌停比 -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 4. 底部「當日動能與漲跌停對比條」 -->
+    <section class="glass-panel rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span>2026/11/13 當日極端動能與短線爆發力指標</span>
+          </h3>
+          <p class="text-xs text-slate-400">檢視單日漲跌停家數懸殊比，以及 11/13 單日上漲對近期累積多頭的貢獻度</p>
+        </div>
+        <span class="text-xs font-mono text-slate-400 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">
+          總統計樣本：1,389 檔 (staticDays=5)
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 左側：漲停 vs 跌停 9倍差距對比條 -->
+        <div class="bg-slate-950/60 rounded-xl p-4 border border-slate-800/90 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-200">當日漲停 vs 跌停家數對比</span>
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-red-500/20 text-red-400 border border-red-500/30">
+              多空懸殊 9.0 : 1
+            </span>
+          </div>
+
+          <div class="flex items-end justify-between text-xs sm:text-sm font-mono">
+            <div>
+              <span class="text-red-400 font-bold text-lg sm:text-xl">27 支</span>
+              <span class="text-slate-400 ml-1">漲停 (1.94%)</span>
+            </div>
+            <div class="text-right">
+              <span class="text-slate-400 mr-1">跌停 (0.22%)</span>
+              <span class="text-emerald-400 font-bold text-lg sm:text-xl">3 支</span>
+            </div>
+          </div>
+
+          <!-- 視覺化比例條 -->
+          <div class="w-full h-4 bg-slate-800 rounded-full overflow-hidden flex p-0.5 gap-1">
+            <div class="h-full bg-gradient-to-r from-red-600 to-rose-400 rounded-l-full transition-all duration-1000 flex items-center justify-start pl-2 text-[10px] font-bold text-white" style="width: 90%;">
+              90% 漲停強勢
+            </div>
+            <div class="h-full bg-emerald-500 rounded-r-full transition-all duration-1000" style="width: 10%;" title="跌停 3 支 (占漲跌停總數 10%)"></div>
+          </div>
+
+          <p class="text-xs text-slate-400">
+            11/13 單日漲停 27 支已占近 3 日累積漲停 (67支) 的 <strong class="text-red-400 font-mono">40.30%</strong>，資金追價意願顯著轉強。
+          </p>
+        </div>
+
+        <!-- 右側：當日上漲貢獻近3日累積高達 45.48% 爆發力指標 -->
+        <div class="bg-slate-950/60 rounded-xl p-4 border border-slate-800/90 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-200">單日上漲占近 3 日累積上漲貢獻度</span>
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              超越均標 +12.15%
+            </span>
+          </div>
+
+          <div class="flex items-end justify-between text-xs sm:text-sm font-mono">
+            <div>
+              <span class="text-red-400 font-bold text-lg sm:text-xl">45.48%</span>
+              <span class="text-slate-400 ml-1">(986 / 2,168 家)</span>
+            </div>
+            <div class="text-right text-xs text-slate-400">
+              三日平均基準：<span class="text-slate-200 font-semibold">33.33%</span>
+            </div>
+          </div>
+
+          <!-- 視覺化進度條與基準線 -->
+          <div class="relative w-full h-4 bg-slate-800 rounded-full overflow-visible p-0.5">
+            <div class="h-full bg-gradient-to-r from-amber-500 via-red-500 to-rose-500 rounded-full transition-all duration-1000 flex items-center justify-end pr-2 text-[10px] font-bold text-white" style="width: 45.48%;">
+            </div>
+            <!-- 33.33% 平均基準標記線 -->
+            <div class="absolute top-0 bottom-0 w-0.5 bg-white z-10 shadow-[0_0_6px_#fff]" style="left: 33.33%;">
+              <span class="absolute -top-4 -translate-x-1/2 text-[10px] font-mono text-slate-300 whitespace-nowrap">33.3%均標</span>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-400">
+            反觀當日下跌 296 家僅占近 3 日累積下跌 (1,659家) 的 <strong class="text-emerald-400 font-mono">17.84%</strong>、占近 30 日累積僅 <strong class="text-emerald-400 font-mono">1.41%</strong>。
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * 完整市場數據模型（依時間由長至短排列，方便呈現「由空翻多」演進軌跡）
+     */
+    const MARKET_DATA = [
+      {
+        id: '30d',
+        shortLabel: '近30日',
+        fullLabel: '近30日 (09/30~11/13)',
+        dateRange: '20260930 ~ 20261113',
+        upPct: 40.98,
+        downPct: 50.93,
+        flatPct: 8.09,
+        upCount: 16875,
+        downCount: 20971,
+        flatCount: 3329,
+        ratioText: '0.80 : 1',
+        regime: '空方主導',
+        regimeType: 'bear',
+        dailyUpShare: '986 / 16,875 (5.84%)',
+        dailyDownShare: '296 / 20,971 (1.41%)',
+        limitUpInfo: '27 / 541支 (4.99%)',
+        limitDownInfo: '3 / 203支 (1.48%)',
+        isDaily: false
+      },
+      {
+        id: '20d',
+        shortLabel: '近20日',
+        fullLabel: '近20日 (10/15~11/13)',
+        dateRange: '20261015 ~ 20261113',
+        upPct: 37.49,
+        downPct: 54.92,
+        flatPct: 7.59,
+        upCount: 10301,
+        downCount: 15088,
+        flatCount: 2085,
+        ratioText: '0.68 : 1',
+        regime: '空方壓抑最深',
+        regimeType: 'bear',
+        dailyUpShare: '986 / 10,301 (9.57%)',
+        dailyDownShare: '296 / 15,088 (1.96%)',
+        limitUpInfo: '27 / 357支 (7.56%)',
+        limitDownInfo: '3 / 181支 (1.66%)',
+        isDaily: false
+      },
+      {
+        id: '15d',
+        shortLabel: '近15日',
+        fullLabel: '近15日 (10/22~11/13)',
+        dateRange: '20261022 ~ 20261113',
+        upPct: 37.89,
+        downPct: 55.00,
+        flatPct: 7.11,
+        upCount: 7818,
+        downCount: 11348,
+        flatCount: 1467,
+        ratioText: '0.69 : 1',
+        regime: '空方築底期',
+        regimeType: 'bear',
+        dailyUpShare: '986 / 7,818 (12.61%)',
+        dailyDownShare: '296 / 11,348 (2.61%)',
+        limitUpInfo: '27 / 301支 (8.97%)',
+        limitDownInfo: '3 / 157支 (1.91%)',
+        isDaily: false
+      },
+      {
+        id: '10d',
+        shortLabel: '近10日',
+        fullLabel: '近10日 (11/02~11/13)',
+        dateRange: '20261102 ~ 20261113',
+        upPct: 40.44,
+        downPct: 52.96,
+        flatPct: 6.60,
+        upCount: 5569,
+        downCount: 7294,
+        flatCount: 909,
+        ratioText: '0.76 : 1',
+        regime: '空方收斂轉折前夕',
+        regimeType: 'bear',
+        dailyUpShare: '986 / 5,569 (17.71%)',
+        dailyDownShare: '296 / 7,294 (4.06%)',
+        limitUpInfo: '27 / 253支 (10.67%)',
+        limitDownInfo: '3 / 136支 (2.21%)',
+        isDaily: false
+      },
+      {
+        id: '5d',
+        shortLabel: '近5日',
+        fullLabel: '近5日 (11/09~11/13)',
+        dateRange: '20261109 ~ 20261113',
+        upPct: 57.15,
+        downPct: 36.07,
+        flatPct: 6.78,
+        upCount: 3936,
+        downCount: 2484,
+        flatCount: 467,
+        ratioText: '1.58 : 1',
+        regime: '★ 黃金交叉強勢翻多',
+        regimeType: 'bull',
+        dailyUpShare: '986 / 3,936 (25.05%)',
+        dailyDownShare: '296 / 2,484 (11.92%)',
+        limitUpInfo: '27 / 213支 (12.68%)',
+        limitDownInfo: '3 / 19支 (15.79%)',
+        isDaily: false
+      },
+      {
+        id: '3d',
+        shortLabel: '近3日',
+        fullLabel: '近3日 (11/11~11/13)',
+        dateRange: '20261111 ~ 20261113',
+        upPct: 52.48,
+        downPct: 40.16,
+        flatPct: 7.36,
+        upCount: 2168,
+        downCount: 1659,
+        flatCount: 304,
+        ratioText: '1.31 : 1',
+        regime: '短線多方延續',
+        regimeType: 'bull',
+        dailyUpShare: '986 / 2,168 (45.48%)',
+        dailyDownShare: '296 / 1,659 (17.84%)',
+        limitUpInfo: '27 / 67支 (40.30%)',
+        limitDownInfo: '3 / 15支 (20.00%)',
+        isDaily: false
+      },
+      {
+        id: 'daily',
+        shortLabel: '11/13當日',
+        fullLabel: '11/13 當日 (staticDays=5)',
+        dateRange: '20261113 (總統計 1,389 支)',
+        upPct: 47.73,
+        downPct: 10.66,
+        flatPct: 41.61,
+        upCount: 663,
+        downCount: 148,
+        flatCount: 578,
+        ratioText: '4.48 : 1',
+        regime: '多方爆發・賣壓極低',
+        regimeType: 'bull',
+        dailyUpShare: '當日上漲 663/1,389 (47.73%)',
+        dailyDownShare: '當日下跌 148/1,389 (10.66%)',
+        limitUpInfo: '27支 (占 1.94%)',
+        limitDownInfo: '3支 (占 0.22%)',
+        isDaily: true
+      }
+    ];
+
+    // 狀態管理
+    let selectedIndex = 6; // 預設顯示「11/13當日(staticDays=5)」讓使用者一進來看到最新結論
+    let hoveredIndex = -1;
+    let isPlaying = false;
+    let playTimer = null;
+
+    // 動畫狀態
+    let lineDrawProgress = 0; // 0 ~ 1 曲線進場繪製進度
+    let pulsePhase = 0;       // 呼吸燈相位
+
+    // 圓餅圖當前插值狀態（用於平滑緩動過渡）
+    let currentDonut = {
+      up: MARKET_DATA[selectedIndex].upPct,
+      down: MARKET_DATA[selectedIndex].downPct,
+      flat: MARKET_DATA[selectedIndex].flatPct,
+      scale: 1
+    };
+    let targetDonut = { ...currentDonut };
+
+    // DOM 元素參考
+    const periodSelector = document.getElementById('periodSelector');
+    const playTimelineBtn = document.getElementById('playTimelineBtn');
+    const playIcon = document.getElementById('playIcon');
+    const playBtnText = document.getElementById('playBtnText');
+    const currentPeriodLabel = document.getElementById('currentPeriodLabel');
+    const replayLineBtn = document.getElementById('replayLineBtn');
+
+    const trendCanvas = document.getElementById('trendCanvas');
+    const trendCtx = trendCanvas.getContext('2d');
+    const trendWrapper = document.getElementById('trendCanvasWrapper');
+    const trendTooltip = document.getElementById('trendTooltip');
+
+    const donutCanvas = document.getElementById('donutCanvas');
+    const donutCtx = donutCanvas.getContext('2d');
+    const donutWrapper = document.getElementById('donutCanvasWrapper');
+
+    /**
+     * 初始化週期按鈕列
+     */
+    function initPeriodButtons() {
+      periodSelector.innerHTML = '';
+      MARKET_DATA.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.index = idx;
+        btn.className = `tab-btn cursor-pointer rounded-xl p-2.5 border border-slate-800 bg-slate-900/70 hover:bg-slate-800/90 text-left flex flex-col justify-between`;
+        
+        const isBull = item.regimeType === 'bull';
+        const dotColor = isBull ? 'bg-red-500' : 'bg-emerald-500';
+        const ratioColor = isBull ? 'text-red-400' : 'text-emerald-400';
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full mb-1">
+            <span class="text-xs sm:text-sm font-bold text-white">${item.shortLabel}</span>
+            <span class="w-2 h-2 rounded-full ${dotColor}"></span>
+          </div>
+          <div class="flex items-center justify-between w-full text-[11px] font-mono">
+            <span class="text-slate-400">多空比</span>
+            <span class="font-bold ${ratioColor}">${item.ratioText}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          stopTimelinePlayback();
+          selectPeriod(idx);
+        });
+        periodSelector.appendChild(btn);
+      });
+    }
+
+    /**
+     * 切換選中的週期並更新所有 UI 與動畫目標
+     */
+    function selectPeriod(idx) {
+      selectedIndex = idx;
+      const item = MARKET_DATA[idx];
+
+      // 更新按鈕樣式
+      const buttons = periodSelector.querySelectorAll('button');
+      buttons.forEach((btn, i) => {
+        btn.classList.remove('active', 'active-bear');
+        if (i === idx) {
+          btn.classList.add(item.regimeType === 'bull' ? 'active' : 'active-bear');
+        }
+      });
+
+      // 更新頂部提示文字
+      currentPeriodLabel.textContent = item.fullLabel;
+      currentPeriodLabel.className = item.regimeType === 'bull' ? 'text-red-400 font-bold' : 'text-emerald-400 font-bold';
+
+      // 設定圓餅圖動畫目標值與微縮放脈衝
+      targetDonut = {
+        up: item.upPct,
+        down: item.downPct,
+        flat: item.flatPct,
+        scale: 1
+      };
+      currentDonut.scale = 0.93; // 切換時輕微內縮再彈回，增強動態感
+
+      // 更新右側明細卡片
+      updateRightPanelDetails(item);
+    }
+
+    /**
+     * 更新右側圓餅圖下方的詳細數據面板
+     */
+    function updateRightPanelDetails(item) {
+      document.getElementById('donutSubtitle').textContent = `報表區間：${item.dateRange}`;
+      
+      const badge = document.getElementById('regimeBadge');
+      badge.textContent = item.regime;
+      if (item.regimeType === 'bull') {
+        badge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/40';
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+      }
+
+      const prefix = item.isDaily ? '當日' : '累積';
+      const detailBox = document.getElementById('periodDetailBox');
+      detailBox.innerHTML = `
+        <div class="grid grid-cols-3 gap-2 text-center pb-2.5 border-b border-slate-800/80">
+          <div class="bg-red-500/10 rounded-lg p-2 border border-red-500/20">
+            <div class="text-[11px] text-red-300">${prefix}上漲</div>
+            <div class="text-sm sm:text-base font-mono font-bold text-red-400">${item.upPct.toFixed(2)}%</div>
+            <div class="text-[11px] font-mono text-slate-400">${item.upCount.toLocaleString()} 家</div>
+          </div>
+          <div class="bg-emerald-500/10 rounded-lg p-2 border border-emerald-500/20">
+            <div class="text-[11px] text-emerald-300">${prefix}下跌</div>
+            <div class="text-sm sm:text-base font-mono font-bold text-emerald-400">${item.downPct.toFixed(2)}%</div>
+            <div class="text-[11px] font-mono text-slate-400">${item.downCount.toLocaleString()} 家</div>
+          </div>
+          <div class="bg-slate-800/60 rounded-lg p-2 border border-slate-700/60">
+            <div class="text-[11px] text-slate-300">${prefix}持平</div>
+            <div class="text-sm sm:text-base font-mono font-bold text-slate-300">${item.flatPct.toFixed(2)}%</div>
+            <div class="text-[11px] font-mono text-slate-400">${item.flatCount.toLocaleString()} 家</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-0.5">
+          <div class="flex items-center justify-between bg-slate-900/90 px-2.5 py-1.5 rounded-lg">
+            <span class="text-slate-400">${item.isDaily ? '當日上漲比例' : '當日占累積上漲'}</span>
+            <span class="font-mono font-semibold text-red-400">${item.isDaily ? '47.73%' : item.dailyUpShare.split('(')[1].replace(')', '')}</span>
+          </div>
+          <div class="flex items-center justify-between bg-slate-900/90 px-2.5 py-1.5 rounded-lg">
+            <span class="text-slate-400">${item.isDaily ? '當日下跌比例' : '當日占累積下跌'}</span>
+            <span class="font-mono font-semibold text-emerald-400">${item.isDaily ? '10.66%' : item.dailyDownShare.split('(')[1].replace(')', '')}</span>
+          </div>
+          <div class="flex items-center justify-between bg-slate-900/90 px-2.5 py-1.5 rounded-lg">
+            <span class="text-slate-400">漲停表現</span>
+            <span class="font-mono font-semibold text-red-300">${item.limitUpInfo}</span>
+          </div>
+          <div class="flex items-center justify-between bg-slate-900/90 px-2.5 py-1.5 rounded-lg">
+            <span class="text-slate-400">跌停表現</span>
+            <span class="font-mono font-semibold text-emerald-300">${item.limitDownInfo}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 時間軸自動播放控制（近30日 -> 近20日 -> ... -> 11/13當日）
+     */
+    function startTimelinePlayback() {
+      if (isPlaying) {
+        stopTimelinePlayback();
+        return;
+      }
+      isPlaying = true;
+      playIcon.textContent = '⏸';
+      playBtnText.textContent = '暫停演變播放';
+      playTimelineBtn.classList.remove('from-red-600', 'to-rose-600');
+      playTimelineBtn.classList.add('from-amber-600', 'to-orange-600');
+
+      // 從第 0 筆（近30日）開始演進，並重播趨勢線動畫
+      lineDrawProgress = 0;
+      let step = 0;
+      selectPeriod(step);
+
+      playTimer = setInterval(() => {
+        step++;
+        if (step >= MARKET_DATA.length) {
+          stopTimelinePlayback();
+          return;
+        }
+        selectPeriod(step);
+      }, 1450);
+    }
+
+    function stopTimelinePlayback() {
+      isPlaying = false;
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+      playIcon.textContent = '▶';
+      playBtnText.textContent = '播放市場由空翻多動態演變';
+      playTimelineBtn.classList.remove('from-amber-600', 'to-orange-600');
+      playTimelineBtn.classList.add('from-red-600', 'to-rose-600');
+    }
+
+    playTimelineBtn.addEventListener('click', startTimelinePlayback);
+    replayLineBtn.addEventListener('click', () => {
+      lineDrawProgress = 0;
+    });
+
+    /**
+     * 高解析度 Canvas 自適應尺寸調整 (支援 Retina / 高 DPI 螢幕)
+     */
+    function resizeCanvasToContainer(canvas, container) {
+      const rect = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      return { width: rect.width, height: rect.height, dpr };
+    }
+
+    // 儲存趨勢圖節點座標供滑鼠 Hover 與點擊互動
+    let trendNodeCoords = [];
+
+    /**
+     * 繪製左側主圖：多空力道演變動態趨勢線圖
+     */
+    function renderTrendChart() {
+      const { width, height, dpr } = resizeCanvasToContainer(trendCanvas, trendWrapper);
+      const ctx = trendCtx;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      // 內距設定
+      const padLeft = width < 480 ? 40 : 48;
+      const padRight = width < 480 ? 22 : 32;
+      const padTop = 36;
+      const padBottom = 46;
+      const chartW = width - padLeft - padRight;
+      const chartH = height - padTop - padBottom;
+
+      const maxVal = 65; // Y軸最大值 65%
+      const minVal = 0;  // Y軸最小值 0%
+
+      const getX = (i) => padLeft + (chartW / (MARKET_DATA.length - 1)) * i;
+      const getY = (val) => padTop + chartH - ((val - minVal) / (maxVal - minVal)) * chartH;
+
+      // 1. 繪製背景區間色帶（區分「空方主導區」與「多方主導區」）
+      const crossX = (getX(3) + getX(4)) / 2; // 近10日(idx 3) 與 近5日(idx 4) 中間交叉處
+      
+      // 左半部空方區域微綠底
+      const bearGrad = ctx.createLinearGradient(padLeft, padTop, crossX, padTop);
+      bearGrad.addColorStop(0, 'rgba(16, 185, 129, 0.06)');
+      bearGrad.addColorStop(1, 'rgba(16, 185, 129, 0.01)');
+      ctx.fillStyle = bearGrad;
+      ctx.fillRect(padLeft, padTop, crossX - padLeft, chartH);
+
+      // 右半部多方區域微紅底
+      const bullGrad = ctx.createLinearGradient(crossX, padTop, padLeft + chartW, padTop);
+      bullGrad.addColorStop(0, 'rgba(239, 68, 68, 0.02)');
+      bullGrad.addColorStop(1, 'rgba(239, 68, 68, 0.09)');
+      ctx.fillStyle = bullGrad;
+      ctx.fillRect(crossX, padTop, padLeft + chartW - crossX, chartH);
+
+      // 2. 繪製水平網格線與 Y 軸刻度
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let v = 0; v <= 60; v += 15) {
+        const y = getY(v);
+        ctx.strokeStyle = v === 0 ? 'rgba(148, 163, 184, 0.35)' : 'rgba(51, 65, 85, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + chartW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`${v}%`, padLeft - 8, y);
+      }
+
+      // 3. 繪製「★ 多空黃金交叉反轉點」垂直虛線與醒目標籤 (近10日 -> 近5日之間)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(crossX, padTop - 8);
+      ctx.lineTo(crossX, padTop + chartH);
+      ctx.stroke();
+      ctx.restore();
+
+      // 黃金交叉標籤膠囊
+      const badgeText = '★ 黃金交叉反轉';
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      const badgeW = ctx.measureText(badgeText).width + 14;
+      const badgeH = 20;
+      const badgeX = Math.min(Math.max(crossX - badgeW / 2, padLeft), width - padRight - badgeW);
+      const badgeY = 8;
+
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+      ctx.lineWidth = 1;
+      roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 6, true, true);
+
+      ctx.fillStyle = '#fcd34d';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, badgeX + badgeW / 2, badgeY + badgeH / 2 + 0.5);
+
+      // 4. 計算各節點座標
+      trendNodeCoords = MARKET_DATA.map((d, i) => ({
+        index: i,
+        x: getX(i),
+        upY: getY(d.upPct),
+        downY: getY(d.downPct),
+        data: d
+      }));
+
+      // 5. 當前選中週期的垂直高亮導引線
+      const activeNode = trendNodeCoords[selectedIndex];
+      if (activeNode) {
+        ctx.save();
+        ctx.strokeStyle = activeNode.data.regimeType === 'bull'
+          ? 'rgba(239, 68, 68, 0.45)'
+          : 'rgba(16, 185, 129, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(activeNode.x, padTop);
+        ctx.lineTo(activeNode.x, padTop + chartH);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6. 依據動畫進度裁剪繪製區域，實現平滑曲線進場動畫
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padLeft - 10, 0, (chartW + 20) * lineDrawProgress, height);
+      ctx.clip();
+
+      // 繪製曲線輔助函式 (Catmull-Rom / 貝茲平滑曲線)
+      const drawSmoothSeries = (points, strokeColor, fillTopColor, fillBottomColor) => {
+        if (points.length === 0) return;
+
+        // 漸層面積填充
+        const areaGrad = ctx.createLinearGradient(0, padTop, 0, padTop + chartH);
+        areaGrad.addColorStop(0, fillTopColor);
+        areaGrad.addColorStop(1, fillBottomColor);
+
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, padTop + chartH);
+        ctx.lineTo(points[0].x, points[0].y);
+
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[i];
+          const p1 = points[i + 1];
+          const midX = (p0.x + p1.x) / 2;
+          ctx.bezierCurveTo(midX, p0.y, midX, p1.y, p1.x, p1.y);
+        }
+
+        ctx.lineTo(points[points.length - 1].x, padTop + chartH);
+        ctx.closePath();
+        ctx.fillStyle = areaGrad;
+        ctx.fill();
+
+        // 主曲線描邊
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[i];
+          const p1 = points[i + 1];
+          const midX = (p0.x + p1.x) / 2;
+          ctx.bezierCurveTo(midX, p0.y, midX, p1.y, p1.x, p1.y);
+        }
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      };
+
+      const upPoints = trendNodeCoords.map(n => ({ x: n.x, y: n.upY }));
+      const downPoints = trendNodeCoords.map(n => ({ x: n.x, y: n.downY }));
+
+      // 先畫綠線（下跌占比），再畫紅線（上漲占比）讓多方翻揚視覺更突出
+      drawSmoothSeries(downPoints, '#10b981', 'rgba(16, 185, 129, 0.22)', 'rgba(16, 185, 129, 0.0)');
+      drawSmoothSeries(upPoints, '#ef4444', 'rgba(239, 68, 68, 0.28)', 'rgba(239, 68, 68, 0.0)');
+
+      ctx.restore(); // 解除裁剪
+
+      // 7. 繪製節點圓點、呼吸發光特效與數值標籤
+      const pulseRadius = 9 + Math.sin(pulsePhase) * 4;
+      const pulseAlpha = 0.45 - Math.sin(pulsePhase) * 0.25;
+
+      trendNodeCoords.forEach((node, idx) => {
+        const isSelected = idx === selectedIndex;
+        const isHovered = idx === hoveredIndex;
+
+        // 呼吸光暈 (當前選中週期)
+        if (isSelected) {
+          // 紅點呼吸光環
+          ctx.beginPath();
+          ctx.arc(node.x, node.upY, pulseRadius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(239, 68, 68, ${pulseAlpha})`;
+          ctx.fill();
+
+          // 綠點呼吸光環
+          ctx.beginPath();
+          ctx.arc(node.x, node.downY, pulseRadius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(16, 185, 129, ${pulseAlpha})`;
+          ctx.fill();
+        }
+
+        // 綠點（下跌）
+        ctx.beginPath();
+        ctx.arc(node.x, node.downY, isSelected || isHovered ? 5.5 : 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#10b981';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#090d16';
+        ctx.stroke();
+
+        // 紅點（上漲）
+        ctx.beginPath();
+        ctx.arc(node.x, node.upY, isSelected || isHovered ? 6 : 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#ef4444';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#090d16';
+        ctx.stroke();
+
+        // 選中或懸停時，在點位旁顯示精確百分比
+        if (isSelected || isHovered) {
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+
+          // 紅字標籤（避免重疊，若紅線在上方則標在點上方，否則標在下方）
+          const upAbove = node.upY <= node.downY;
+          ctx.fillStyle = '#fca5a5';
+          ctx.fillText(`${node.data.upPct.toFixed(1)}%`, node.x, upAbove ? node.upY - 12 : node.upY + 16);
+
+          ctx.fillStyle = '#6ee7b7';
+          ctx.fillText(`${node.data.downPct.toFixed(1)}%`, node.x, upAbove ? node.downY + 16 : node.downY - 12);
+        }
+
+        // X 軸標籤
+        ctx.font = isSelected ? 'bold 11px "Noto Sans TC", sans-serif' : '11px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = isSelected ? '#ffffff' : '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const label = width < 450 && node.data.shortLabel === '11/13當日' ? '11/13' : node.data.shortLabel;
+        ctx.fillText(label, node.x, padTop + chartH + 10);
+      });
+
+      ctx.restore();
+    }
+
+    /**
+     * 繪製右側主圖：即時多空結構動態圓餅圖 (Donut Chart)
+     */
+    function renderDonutChart() {
+      const { width, height, dpr } = resizeCanvasToContainer(donutCanvas, donutWrapper);
+      const ctx = donutCtx;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      // 緩動插值逼近目標百分比
+      const easeSpeed = 0.14;
+      currentDonut.up += (targetDonut.up - currentDonut.up) * easeSpeed;
+      currentDonut.down += (targetDonut.down - currentDonut.down) * easeSpeed;
+      currentDonut.flat += (targetDonut.flat - currentDonut.flat) * easeSpeed;
+      currentDonut.scale += (targetDonut.scale - currentDonut.scale) * 0.16;
+
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const baseRadius = Math.min(width, height) * 0.41;
+      const outerRadius = baseRadius * currentDonut.scale;
+      const innerRadius = outerRadius * 0.63;
+
+      const total = currentDonut.up + currentDonut.down + currentDonut.flat || 100;
+      const slices = [
+        { label: '上漲', pct: currentDonut.up, color: '#ef4444', glow: 'rgba(239, 68, 68, 0.35)' },
+        { label: '下跌', pct: currentDonut.down, color: '#10b981', glow: 'rgba(16, 185, 129, 0.3)' },
+        { label: '持平', pct: currentDonut.flat, color: '#64748b', glow: 'transparent' }
+      ];
+
+      // 從正上方 (-90度) 開始順時針繪製扇形
+      let startAngle = -Math.PI / 2;
+      const gapAngle = 0.025; // 扇形間細微間隔
+
+      slices.forEach((slice) => {
+        const sliceAngle = (slice.pct / total) * (Math.PI * 2);
+        if (sliceAngle <= 0.005) return;
+
+        const endAngle = startAngle + sliceAngle;
+        const drawStart = startAngle + gapAngle / 2;
+        const drawEnd = Math.max(drawStart + 0.01, endAngle - gapAngle / 2);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, outerRadius, drawStart, drawEnd);
+        ctx.arc(centerX, centerY, innerRadius, drawEnd, drawStart, true);
+        ctx.closePath();
+
+        ctx.fillStyle = slice.color;
+        if (slice.glow !== 'transparent') {
+          ctx.shadowColor = slice.glow;
+          ctx.shadowBlur = 12;
+        }
+        ctx.fill();
+        ctx.restore();
+
+        // 若扇形角度夠大 (> 12%)，在環帶上標註百分比
+        if (slice.pct >= 12) {
+          const midAngle = (startAngle + endAngle) / 2;
+          const labelR = (outerRadius + innerRadius) / 2;
+          const lx = centerX + Math.cos(midAngle) * labelR;
+          const ly = centerY + Math.sin(midAngle) * labelR;
+
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${slice.pct.toFixed(1)}%`, lx, ly);
+        }
+
+        startAngle = endAngle;
+      });
+
+      // 中央資訊圓盤文字：顯示「多空比」與當前週期狀態
+      const activeItem = MARKET_DATA[selectedIndex];
+      const isBull = activeItem.regimeType === 'bull';
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.font = '600 11px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('多空家數比 (漲:跌)', centerX, centerY - 24);
+
+      ctx.font = 'bold 24px "JetBrains Mono", monospace';
+      ctx.fillStyle = isBull ? '#f87171' : '#34d399';
+      ctx.fillText(activeItem.ratioText, centerX, centerY + 2);
+
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = isBull ? '#fca5a5' : '#6ee7b7';
+      ctx.fillText(activeItem.shortLabel, centerX, centerY + 25);
+
+      ctx.restore();
+    }
+
+    /**
+     * 繪製圓角矩形工具函式
+     */
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    /**
+     * 趨勢線圖滑鼠懸停 (Hover) 與點擊互動事件
+     */
+    function handleTrendPointerMove(clientX, clientY) {
+      const rect = trendCanvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      let closestIdx = -1;
+      let minDist = 36; // 觸發半徑
+
+      trendNodeCoords.forEach((node, idx) => {
+        const distX = Math.abs(x - node.x);
+        if (distX < minDist) {
+          minDist = distX;
+          closestIdx = idx;
+        }
+      });
+
+      hoveredIndex = closestIdx;
+
+      if (closestIdx !== -1) {
+        trendCanvas.style.cursor = 'pointer';
+        const item = MARKET_DATA[closestIdx];
+        const node = trendNodeCoords[closestIdx];
+        const isBull = item.regimeType === 'bull';
+
+        trendTooltip.innerHTML = `
+          <div class="flex items-center justify-between gap-3 pb-1.5 mb-1.5 border-b border-slate-800">
+            <span class="font-bold text-white">${item.fullLabel}</span>
+            <span class="font-mono font-bold ${isBull ? 'text-red-400' : 'text-emerald-400'}">${item.ratioText}</span>
+          </div>
+          <div class="space-y-1 font-mono">
+            <div class="flex justify-between">
+              <span class="text-red-400">● 上漲占比：</span>
+              <span class="text-white font-bold">${item.upPct.toFixed(2)}% (${item.upCount.toLocaleString()}家)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-emerald-400">● 下跌占比：</span>
+              <span class="text-white font-bold">${item.downPct.toFixed(2)}% (${item.downCount.toLocaleString()}家)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">● 持平占比：</span>
+              <span class="text-slate-300">${item.flatPct.toFixed(2)}% (${item.flatCount.toLocaleString()}家)</span>
+            </div>
+          </div>
+          <div class="mt-1.5 pt-1 text-[10px] text-slate-400 text-right">點擊可鎖定此週期圓餅圖</div>
+        `;
+
+        // 智慧定位 Tooltip 避免超出左右邊界
+        const tooltipW = 225;
+        let leftPos = node.x + 14;
+        if (leftPos + tooltipW > rect.width) {
+          leftPos = node.x - tooltipW - 14;
+        }
+        leftPos = Math.max(8, leftPos);
+        const topPos = Math.max(12, Math.min(y - 40, rect.height - 135));
+
+        trendTooltip.style.left = `${leftPos}px`;
+        trendTooltip.style.top = `${topPos}px`;
+        trendTooltip.style.opacity = '1';
+      } else {
+        trendCanvas.style.cursor = 'default';
+        trendTooltip.style.opacity = '0';
+      }
+    }
+
+    trendCanvas.addEventListener('mousemove', (e) => handleTrendPointerMove(e.clientX, e.clientY));
+    trendCanvas.addEventListener('mouseleave', () => {
+      hoveredIndex = -1;
+      trendTooltip.style.opacity = '0';
+    });
+    trendCanvas.addEventListener('click', () => {
+      if (hoveredIndex !== -1) {
+        stopTimelinePlayback();
+        selectPeriod(hoveredIndex);
+      }
+    });
+    trendCanvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        handleTrendPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        if (hoveredIndex !== -1) {
+          stopTimelinePlayback();
+          selectPeriod(hoveredIndex);
+        }
+      }
+    }, { passive: true });
+
+    /**
+     * 主動畫迴圈 (60fps 流暢渲染)
+     */
+    function animateLoop() {
+      // 曲線進場動畫緩動推進
+      if (lineDrawProgress < 1) {
+        lineDrawProgress = Math.min(1, lineDrawProgress + 0.025);
+      }
+      // 呼吸燈相位遞增
+      pulsePhase = (pulsePhase + 0.06) % (Math.PI * 2);
+
+      renderTrendChart();
+      renderDonutChart();
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    // 初始化啟動
+    window.addEventListener('load', () => {
+      initPeriodButtons();
+      selectPeriod(6); // 預設聚焦 11/13 當日(staticDays=5)
+      animateLoop();
+    });
+  </script>
+</body>
+</html>
