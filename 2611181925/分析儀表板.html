@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026/11/17 台股短線交易分析儀表板 (T+1: 11/18, T+2: 11/19)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        twred: '#ef4444', // 台股紅 (漲)
+                        twgreen: '#22c55e', // 台股綠 (跌 - 台股習慣綠跌紅漲)
+                        darkbg: '#0f172a',
+                        cardbg: '#1e293b',
+                        bordercolor: '#334155'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom scrollbar & styling enhancements */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-darkbg text-slate-100 min-h-screen font-sans antialiased selection:bg-red-500 selection:text-white pb-16">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-cardbg border-b border-bordercolor sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-red-500/10 p-2 rounded-xl border border-red-500/20 text-red-400">
+                    <i class="fa-solid fa-chart-line text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                        台股短線操盤決策系統 
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-red-900/60 text-red-300 border border-red-700">極端空頭模式</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">收盤基準：2026/11/17 | 對應 T+1：11/18、T+2：11/19</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button onclick="window.print()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">
+                    <i class="fa-solid fa-print"></i> 列印報告
+                </button>
+                <span class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-500/20 text-red-400 border border-red-500/30">
+                    <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> 強烈看空
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+        <!-- 1. 市場總結 & 核心警示 (Top Summary Cards) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Market Atmosphere Card -->
+            <div class="bg-cardbg rounded-2xl p-5 border border-bordercolor shadow-lg relative overflow-hidden flex flex-col justify-between">
+                <div class="absolute -right-4 -bottom-4 text-slate-800/40 text-7xl pointer-events-none">
+                    <i class="fa-solid fa-cloud-rain"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">市場氣氛與綜合評分</div>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span class="text-2xl font-black text-red-400">強烈看空</span>
+                        <span class="text-xl font-bold text-slate-300">分數: 0</span>
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">下跌家數占比</span>
+                    <span class="font-bold text-red-400">72.6% (跌 1,724 / 漲 447)</span>
+                </div>
+            </div>
+
+            <!-- Institutional Chips Card -->
+            <div class="bg-cardbg rounded-2xl p-5 border border-bordercolor shadow-lg relative overflow-hidden flex flex-col justify-between">
+                <div class="absolute -right-4 -bottom-4 text-slate-800/40 text-7xl pointer-events-none">
+                    <i class="fa-solid fa-building-columns"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">三大法人現貨</div>
+                    <div class="mt-2 text-2xl font-black text-red-400">賣超 547.25 億</div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">平盤家數</span>
+                    <span class="font-medium text-slate-300">205 家</span>
+                </div>
+            </div>
+
+            <!-- Futures Net Short Card -->
+            <div class="bg-cardbg rounded-2xl p-5 border border-bordercolor shadow-lg relative overflow-hidden flex flex-col justify-between">
+                <div class="absolute -right-4 -bottom-4 text-slate-800/40 text-7xl pointer-events-none">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">外資台指期淨空單</div>
+                    <div class="mt-2 text-2xl font-black text-red-400">97,896 口</div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">風控指引</span>
+                    <span class="font-medium text-amber-400">套用極端空頭風控</span>
+                </div>
+            </div>
+
+            <!-- Capital Allocation Card -->
+            <div class="bg-cardbg rounded-2xl p-5 border border-bordercolor shadow-lg relative overflow-hidden flex flex-col justify-between bg-gradient-to-br from-cardbg to-slate-900 border-amber-500/30">
+                <div class="absolute -right-4 -bottom-4 text-amber-500/10 text-7xl pointer-events-none">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-semibold text-amber-400 uppercase tracking-wider flex items-center gap-1">
+                        <i class="fa-solid fa-shield-halved"></i> 建議資金水位
+                    </div>
+                    <div class="mt-2 text-2xl font-black text-white">10% ～ 15%</div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">最高上限 / 單檔</span>
+                    <span class="font-bold text-amber-300">最高20% | 單檔2%~4%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 執行規則與風控警示 (Execution Rules) -->
+        <section class="bg-cardbg rounded-2xl p-6 border border-bordercolor shadow-lg">
+            <h2 class="text-base font-bold text-white flex items-center gap-2 mb-4">
+                <i class="fa-solid fa-list-check text-red-400"></i> 極端空頭環境執行原則與紀律
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+                    <div class="font-bold text-red-400 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock"></i> 1. 開盤觀察與追高禁令
+                    </div>
+                    <p class="text-slate-300 text-xs leading-relaxed">開盤後至少觀察15分鐘；高於CDP不追，開盤跳空、接近NH者一律放棄，不追高買進。</p>
+                </div>
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+                    <div class="font-bold text-amber-400 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-layer-group"></i> 2. 分批承接區間
+                    </div>
+                    <p class="text-slate-300 text-xs leading-relaxed">只在 NL～CDP 分兩批承接，第一批靠近 NL；若開盤即跌破 AL，當日完全不買。</p>
+                </div>
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+                    <div class="font-bold text-green-400 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bullseye"></i> 3. 停利與時間停損
+                    </div>
+                    <p class="text-slate-300 text-xs leading-relaxed">抵達 NH 先賣一半，剩餘看 AH；T+2仍無法突破 NH 原則上全部退出。買進價低於MA5當日須重新站回。</p>
+                </div>
+            </div>
+            <div class="mt-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-300 flex items-center justify-between">
+                <span class="flex items-center gap-2 font-medium">
+                    <i class="fa-solid fa-triangle-exclamation text-red-400"></i>
+                    核心提醒：72.6%個股下跌的弱勢環境中，<strong>「空手」本身也是高勝率的合格策略</strong>。建議只精選 2～3 檔操作。
+                </span>
+                <span class="hidden sm:inline font-bold">單筆最大損失：0.3%～0.5%</span>
+            </div>
+        </section>
+
+        <!-- 3. 主選名單表格 (Primary Selection Table) -->
+        <section class="bg-cardbg rounded-2xl border border-bordercolor shadow-lg overflow-hidden">
+            <div class="p-6 border-b border-bordercolor flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-star text-amber-400"></i> 主選名單評估表 (排序推薦：中信金 > 上海商銀 > 長榮 > 興富發 > 大成 > 宣德)
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">點擊各欄位或列可查看詳細籌碼技術理由（條件勝率為極端空頭環境折減後模型估計）</p>
+                </div>
+                <div class="text-xs font-semibold text-slate-400 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">
+                    建議實戰選擇：<span class="text-white">2891、5876、2603</span>
+                </div>
+            </div>
+
+            <!-- Responsive Table Container without vertical scroll clipping -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-900/80 text-slate-400 uppercase text-xs tracking-wider border-b border-bordercolor">
+                            <th class="py-3 px-4 font-semibold text-center">排序</th>
+                            <th class="py-3 px-4 font-semibold">股票名稱</th>
+                            <th class="py-3 px-4 font-semibold">主要理由摘要</th>
+                            <th class="py-3 px-4 font-semibold text-center">條件勝率*</th>
+                            <th class="py-3 px-4 font-semibold">T+1買進區 (NL～CDP)</th>
+                            <th class="py-3 px-4 font-semibold">優先承接區</th>
+                            <th class="py-3 px-4 font-semibold">T+1/T+2停利 (NH～AH)</th>
+                            <th class="py-3 px-4 font-semibold text-red-400">硬停損 (AL)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800 text-slate-200">
+                        <!-- Row 1 -->
+                        <tr class="hover:bg-slate-800/50 transition">
+                            <td class="py-3.5 px-4 text-center font-bold text-amber-400">1</td>
+                            <td class="py-3.5 px-4 font-bold text-white whitespace-nowrap">
+                                <span class="bg-slate-800 px-2 py-1 rounded text-xs text-slate-300 mr-1.5">2891</span>中信金
+                            </td>
+                            <td class="py-3.5 px-4 text-xs text-slate-300 leading-relaxed max-w-xs">
+                                成交量6,115萬股、投信買超1,026.6萬股、主力買超720.9萬股；MA5>MA10>MA20、MACD零軸上
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-bold text-emerald-400">約 57%</td>
+                            <td class="py-3.5 px-4 font-mono text-xs">75.4 ～ 77.4</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-amber-300 font-semibold">75.4 ～ 76.4</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-red-400">79.7 ～ 81.7</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-red-500 font-bold">73.1</td>
+                        </tr>
+                        <!-- Row 2 -->
+                        <tr class="hover:bg-slate-800/50 transition">
+                            <td class="py-3.5 px-4 text-center font-bold text-slate-300">2</td>
+                            <td class="py-3.5 px-4 font-bold text-white whitespace-nowrap">
+                                <span class="bg-slate-800 px-2 py-1 rounded text-xs text-slate-300 mr-1.5">5876</span>上海商銀
+                            </td>
+                            <td class="py-3.5 px-4 text-xs text-slate-300 leading-relaxed max-w-xs">
+                                量增至5日均量1.67倍；投信買超286.2萬股、主力買超119.6萬股；價格站上MA5/10/20
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-bold text-emerald-400">約 55%</td>
+                            <td class="py-3.5 px-4 font-mono text-xs">52.5 ～ 53.3</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-amber-300 font-semibold">52.5 ～ 52.9</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-red-400">54.1 ～ 54.9</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-red-500 font-bold">51.7</td>
+                        </tr>
+                        <!-- Row 3 -->
+                        <tr class="hover:bg-slate-800/50 transition">
+                            <td class="py-3.5 px-4 text-center font-bold text-slate-300">3</td>
+                            <td class="py-3.5 px-4 font-bold text-white whitespace-nowrap">
+                                <span class="bg-slate-800 px-2 py-1 rounded text-xs text-slate-300 mr-1.5">2603</span>長榮
+                            </td>
+                            <td class="py-3.5 px-4 text-xs text-slate-300 leading-relaxed max-w-xs">
+                                成交量1,194萬股、約5日均量1.21倍；投信買超260.2萬股抵銷外資賣超，均線短多
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-bold text-emerald-400">約 54%</td>
+                            <td class="py-3.5 px-4 font-mono text-xs">251.5 ～ 257.0</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-amber-300 font-semibold">251.5 ～ 254.5</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-red-400">261.5 ～ 267.0</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-red-500 font-bold">247.0</td>
+                        </tr>
+                        <!-- Row 4 -->
+                        <tr class="hover:bg-slate-800/50 transition">
+                            <td class="py-3.5 px-4 text-center font-bold text-slate-300">4</td>
+                            <td class="py-3.5 px-4 font-bold text-white whitespace-nowrap">
+                                <span class="bg-slate-800 px-2 py-1 rounded text-xs text-slate-300 mr-1.5">2542</span>興富發
+                            </td>
+                            <td class="py-3.5 px-4 text-xs text-slate-300 leading-relaxed max-w-xs">
+                                外資買超185.2萬股、主力買超186.5萬股；KD向上、MACD負值收斂，屬低檔轉強
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-bold text-emerald-400">約 53%</td>
+                            <td class="py-3.5 px-4 font-mono text-xs">37.60 ～ 37.95</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-amber-300 font-semibold">37.60 ～ 37.80</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-red-400">38.50 ～ 38.85</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-red-500 font-bold">37.05</td>
+                        </tr>
+                        <!-- Row 5 -->
+                        <tr class="hover:bg-slate-800/50 transition">
+                            <td class="py-3.5 px-4 text-center font-bold text-slate-300">5</td>
+                            <td class="py-3.5 px-4 font-bold text-white whitespace-nowrap">
+                                <span class="bg-slate-800 px-2 py-1 rounded text-xs text-slate-300 mr-1.5">1210</span>大成
+                            </td>
+                            <td class="py-3.5 px-4 text-xs text-slate-300 leading-relaxed max-w-xs">
+                                外資、投信與主力同步買超；MA5>MA10且收盤守住MA5，波動相對較低
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-bold text-emerald-400">約 52%</td>
+                            <td class="py-3.5 px-4 font-mono text-xs">50.9 ～ 51.5</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-amber-300 font-semibold">50.9 ～ 51.2</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-red-400">51.9 ～ 52.5</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-red-500 font-bold">50.4</td>
+                        </tr>
+                        <!-- Row 6 -->
+                        <tr class="hover:bg-slate-800/50 transition">
+                            <td class="py-3.5 px-4 text-center font-bold text-slate-300">6</td>
+                            <td class="py-3.5 px-4 font-bold text-white whitespace-nowrap">
+                                <span class="bg-slate-800 px-2 py-1 rounded text-xs text-slate-300 mr-1.5">5457</span>宣德
+                            </td>
+                            <td class="py-3.5 px-4 text-xs text-slate-300 leading-relaxed max-w-xs">
+                                投信買超30萬股、主力買超；量能為5日均量1.36倍，MACD與KD同步改善
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-bold text-emerald-400">約 51%</td>
+                            <td class="py-3.5 px-4 font-mono text-xs">19.55 ～ 20.40</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-amber-300 font-semibold">19.55 ～ 20.00</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-red-400">21.55 ～ 22.40</td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-red-500 font-bold">18.40</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-4 bg-slate-900/40 border-t border-bordercolor text-xs text-slate-400">
+                *註：條件勝率是依籌碼、技術條件及極端空頭環境折減後的模型估計，不是已驗證的歷史勝率，也不能保證不虧損。
+            </div>
+        </section>
+
+        <!-- 4. 高分但不列入主選觀察名單 (Alternative / Watchlist) -->
+        <section class="bg-cardbg rounded-2xl p-6 border border-bordercolor shadow-lg">
+            <h2 class="text-base font-bold text-white flex items-center gap-2 mb-4">
+                <i class="fa-solid fa-eye text-cyan-400"></i> 高分但不列入主選名單（觀察與風險提示）
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Item 1 -->
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-white text-sm"><span class="text-xs bg-slate-800 px-2 py-0.5 rounded text-slate-300 mr-1">3023</span>信邦</span>
+                            <span class="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">PNL 0.9585 (rank 7)</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">籌碼與均線不差，但 WR 為 -17.72，已進入過熱區。</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-xs text-slate-400 space-y-1">
+                        <div><span class="text-amber-300">策略：</span>限 259.5～264.0 回測承接</div>
+                        <div><span class="text-red-400">停利：</span>276.5先停利、281.0全出 (停損 247.0)</div>
+                    </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-white text-sm"><span class="text-xs bg-slate-800 px-2 py-0.5 rounded text-slate-300 mr-1">9933/7799/8464</span>中鼎、禾榮科、億豐</span>
+                            <span class="text-xs px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/20">技術過熱</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">回測排名靠前，但 RSI、KD 或 WR 明顯過熱。</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-xs text-slate-400">
+                        <span class="text-red-300">不符合極端空頭環境下「禁止追高」之要求。</span>
+                    </div>
+                </div>
+
+                <!-- Item 3 -->
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-white text-sm"><span class="text-xs bg-slate-800 px-2 py-0.5 rounded text-slate-300 mr-1">3704</span>合勤控</span>
+                            <span class="text-xs px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">量能 2.35 倍</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">量能強勁且技術轉強，但 11/17 接近漲停收盤。</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-xs text-slate-400">
+                        <span class="text-cyan-300">短線籌碼成本快速墊高，列「觀察」而非優先買進。</span>
+                    </div>
+                </div>
+
+                <!-- Item 4 -->
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between md:col-span-2 lg:col-span-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-white text-sm"><span class="text-xs bg-slate-800 px-2 py-0.5 rounded text-slate-300 mr-1">2454</span>聯發科</span>
+                            <span class="text-xs text-slate-400">PNL rank 1</span>
+                        </div>
+                        <span class="text-xs text-red-400 font-medium">收盤仍低於 MA5，且外資與主力當日賣超，不符合籌碼鎖定條件。</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-bordercolor text-center text-xs text-slate-500">
+        <p>台股短線交易分析互動儀表板 &copy; 2026 | 依據上市上櫃日資料與量能綜合模型編製。投資有風險，操作請嚴設停損。</p>
+    </footer>
+
+</body>
+</html>
