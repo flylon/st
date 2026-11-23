@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>T+1 ~ T+2 量化篩選與 CDP 精算操作表</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+      margin: 20px;
+      color: #333;
+    }
+    h2 {
+      margin-bottom: 12px;
+      font-size: 1.25rem;
+    }
+    .table-container {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    th, td {
+      border: 1px solid #d0d7de;
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background-color: #f6f8fa;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tr:nth-child(even) {
+      background-color: #fafbfc;
+    }
+    code {
+      background-color: #eff1f3;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    .text-center {
+      text-align: center;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>T+1 ~ T+2 量化篩選與 CDP 精算操作表</h2>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>股票代號／名稱 (產業/題材)</th>
+          <th>預估股價範圍 (T+1 ~ T+2)</th>
+          <th>建議買入範圍 (T+1)</th>
+          <th>目標價 / 停利點</th>
+          <th>損益價 / 停損點</th>
+          <th>買賣訊號與價位判斷</th>
+          <th>買入理由與判斷邏輯</th>
+          <th>預估勝率</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>5457 宣德</strong><br>(連接器／電子零組件)</td>
+          <td><code>21.70 ~ 26.25</code></td>
+          <td><code>22.10 ~ 22.90</code><br>(NL ~ CDP)</td>
+          <td><code>25.40 ~ 26.25</code><br>(NH ~ AH)</td>
+          <td><code>21.70</code><br>(跌破 5MA 停損；CDP AL 為 19.56)</td>
+          <td><strong>逢低試單買進 🔴</strong><br>收 <code>23.75</code> (<code>+2.15</code>) 鎖漲停，拉回 <code>22.90</code> 以下承接，切忌開盤追高</td>
+          <td>成交量 <code>6,170</code> 張；<strong>外資 (<code>+337</code> 張) 與投信 (<code>+500</code> 張) 同步大買</strong>、主力買超 <code>837</code> 張；收盤站上 <code>5MA(21.72) &gt; 10MA(20.90)</code> 多頭排列；MACD 零軸下金叉紅柱擴大 (<code>OSC +0.82</code>)，KDJ (<code>K 69.48 &gt; D 58.82</code>) 向上；PNL 排名第 12 (<code>score 0.8854</code>)</td>
+          <td class="text-center"><strong>66% 🔴</strong></td>
+        </tr>
+        <tr>
+          <td><strong>6614 資拓宏宇</strong><br>(系統整合／雲端資安)</td>
+          <td><code>36.20 ~ 44.75</code></td>
+          <td><code>37.60 ~ 39.15</code><br>(NL ~ CDP)</td>
+          <td><code>43.80 ~ 44.75</code><br>(NH ~ T+1漲停)</td>
+          <td><code>36.20</code><br>(跌破 10MA 停損；CDP AL 為 32.95)</td>
+          <td><strong>逢低試單買進 🔴</strong><br>收 <code>40.70</code> (<code>+3.70</code>) 鎖漲停，回測 <code>39.15</code> 附近量縮不破介入</td>
+          <td>成交量 <code>1,797</code> 張，當日全市場 ROI 榜首（振幅 <code>16.62%</code>）；外資與主力同步買超 <code>215</code> 張；<code>5MA(39.38) &gt; 10MA(36.24) &gt; 20MA(35.45)</code> 完整多頭排列；MACD 零軸上金叉 (<code>DIF 1.01 &gt; DEA 0.28</code>)，KDJ 金叉向上且 WR <code>-25.68</code> 未過熱</td>
+          <td class="text-center"><strong>64% 🔴</strong></td>
+        </tr>
+        <tr>
+          <td><strong>7765 中華資安</strong><br>(資訊安全服務)</td>
+          <td><code>264.00 ~ 323.50</code></td>
+          <td><code>272.00 ~ 283.00</code><br>(NL ~ CDP)</td>
+          <td><code>317.00 ~ 323.50</code><br>(NH ~ T+1漲停)</td>
+          <td><code>264.00</code><br>(跌破 10MA 停損；CDP AL 為 237.63)</td>
+          <td><strong>逢低試單買進 🔴</strong><br>收 <code>294.50</code> (<code>+26.50</code>) 逆勢漲停，守穩 <code>5MA(281.70)</code> 逢低布局</td>
+          <td>成交量 <code>8,578</code> 張，資安防禦族群領頭羊；外資與主力同步買超 <code>395</code> 張；<code>5MA(281.70) &gt; 10MA(264.35) &gt; 20MA(251.55)</code> 強多頭排列；MACD 零軸上多頭發散 (<code>OSC +8.67</code>)，KDJ (<code>K 78.33 &gt; D 74.69</code>) 強勢上攻</td>
+          <td class="text-center"><strong>63% 🔴</strong></td>
+        </tr>
+        <tr>
+          <td><strong>7767 仁大資訊</strong><br>(系統整合／資安服務)</td>
+          <td><code>50.20 ~ 60.30</code></td>
+          <td><code>51.95 ~ 53.60</code><br>(NL ~ CDP)</td>
+          <td><code>58.65 ~ 60.30</code><br>(NH ~ AH)</td>
+          <td><code>50.20</code><br>(跌破前日開盤與 20MA 停損；AL 46.93)</td>
+          <td><strong>逢低試單買進 🔴</strong><br>收 <code>55.30</code> (<code>+5.00</code>) 漲停，回測 <code>CDP(53.63)</code> 附近低接</td>
+          <td>成交量 <code>1,654</code> 張；外資與主力同步買超 <code>327</code> 張；均線維持 <code>5MA(56.70) &gt; 10MA(54.68) &gt; 20MA(52.02)</code> 多頭架構；MACD 零軸上金叉翻紅 (<code>OSC +0.11</code>)，WR <code>-52.55</code> 處於中性安全區；PNL 排名第 6 (<code>score 0.8883</code>)</td>
+          <td class="text-center"><strong>62% 🔴</strong></td>
+        </tr>
+        <tr>
+          <td><strong>2468 華經</strong><br>(系統整合／數位轉型)</td>
+          <td><code>62.80 ~ 76.00</code></td>
+          <td><code>64.30 ~ 66.70</code><br>(NL ~ CDP)</td>
+          <td><code>73.90 ~ 76.00</code><br>(NH ~ T+1漲停)</td>
+          <td><code>62.80</code><br>(跌破 20MA 與前日開盤停損；AL 57.10)</td>
+          <td><strong>逢低試單買進 🔴</strong><br>收 <code>69.10</code> (<code>+6.20</code>) 爆量漲停，回測 <code>66.70</code> 支撐有守承接</td>
+          <td>爆出 <code>88,706</code> 張天量換手，外資與主力同步大買 <code>3,334</code> 張；<code>5MA(70.66) &gt; 10MA(69.26) &gt; 20MA(62.79)</code> 多頭排列完整；MACD 零軸上高檔整理、綠柱急縮 (<code>OSC -0.43</code>)，WR <code>-44.83</code> 未過熱</td>
+          <td class="text-center"><strong>60% 🔴</strong></td>
+        </tr>
+        <tr>
+          <td><strong>2471 資通</strong><br>(企業軟體／資安服務)</td>
+          <td><code>57.10 ~ 69.00</code></td>
+          <td><code>58.25 ~ 60.50</code><br>(NL ~ CDP)</td>
+          <td><code>67.35 ~ 69.00</code><br>(NH ~ T+1漲停)</td>
+          <td><code>57.10</code><br>(跌破 20MA 與前日開盤停損；AL 51.43)</td>
+          <td><strong>逢低試單買進 🔴</strong><br>收 <code>62.80</code> (<code>+5.70</code>) 漲停，拉回 <code>60.50</code> 附近試單</td>
+          <td>成交量 <code>23,102</code> 張；外資與主力同步買超 <code>516</code> 張；<code>5MA(66.38) &gt; 10MA(63.40) &gt; 20MA(57.25)</code> 多頭架構；MACD 零軸上黃金交叉翻紅 (<code>DIF 3.76 &gt; DEA 3.25, OSC +1.02</code>)，WR <code>-53.01</code> 具補漲空間</td>
+          <td class="text-center"><strong>60% 🔴</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>
